@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `29/09/2026`<br>
-**Data de atualização:** `18/11/2026`<br>
-**Versão:** `0.02`<br>
+**Data de atualização:** `27/11/2026`<br>
+**Versão:** `0.03`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -70,6 +70,9 @@ Link da vídeo aula:
 ---
 
 ## 01_ Atualizando os arquivos de configuração do TCP Wrappers no Ubuntu Server
+
+> **OBSERVAÇÃO IMPORTANTE:** hoje em dia a biblioteca *Lib TCP Wrappers (libwrap)* é considerada obsoleta para a versão do `Ubuntu Server 26.04.x LTS`, utilizando o comando: __`ldd /usr/sbin/sshd | grep libwrap`__ não consta mais a biblioteca na compilação padrão, mesmo não constando o recurso do TCP Wrappers ainda funciona no OpenSSH.
+
 ```bash
 #atualizando o arquivo de configuração do TCP Wrapper hosts allow do Ubuntu Server do Github
 #opção do comando wget: -v (verbose), -O (output file)
