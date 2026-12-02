@@ -71,7 +71,7 @@ Link da vídeo aula:
 
 ## 01_ Atualizando os arquivos de configuração do TCP Wrappers no Ubuntu Server
 
-> **OBSERVAÇÃO IMPORTANTE:** hoje em dia a biblioteca *Lib TCP Wrappers (libwrap)* é considerada obsoleta para a versão do `Ubuntu Server 26.04.x LTS`, utilizando o comando: __`ldd /usr/sbin/sshd | grep libwrap`__ não consta mais a biblioteca na compilação padrão, mesmo não constando o recurso do TCP Wrappers ainda funciona no OpenSSH.
+> **OBSERVAÇÃO IMPORTANTE:** hoje em dia a biblioteca *Lib TCP Wrappers (libwrap)* é considerada obsoleta para a versão do `Ubuntu Server 26.04.x LTS`, utilizando o comando: __`sudo ldd /usr/sbin/sshd | grep libwrap`__ não consta mais a biblioteca na compilação padrão, mesmo não constando o recurso do TCP Wrappers ainda funciona no OpenSSH.
 
 ```bash
 #atualizando o arquivo de configuração do TCP Wrapper hosts allow do Ubuntu Server do Github

@@ -75,10 +75,14 @@ sudo apt install libpam-google-authenticator
 
 ## 02_ Gerando o Par de Chaves de Autenticação do OpenSSH Server e Client no Linux Mint
 ```bash
+#acessando o diretório de armazenamento de chaves públicas/privas no Linux Mint
+cd .ssh/
+```
+```bash
 #gerando o par de chaves Pública/Privada no perfil do usuário local no Linux Mint
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/ssh-keygen.1.html
 ssh-keygen
-  Enter file in which to save the key (/home/seu_usuário/.ssh/id_rsa): /home/seus_usuário/.ssh/lm_openssh
+  Enter file in which to save the key (/home/seu_usuário/.ssh/id_rsa): lm_openssh
   Enter passphrase (empty for no passphrase):
   Enter same passphrase again:
 
@@ -103,7 +107,31 @@ ssh-copy-id -i .ssh/lm_openssh.pub vaamonde@172.16.1.20
 ssh vaamonde@172.16.1.20 "ls -lh ~/.ssh/*"
 ```
 
-## 03_ Editando o arquivo de configuração do OpenSSH Server no Ubuntu Server
+## 03_ Acessando remotamente o OpenSSH Server via Terminal com Chave Pública no Linux Mint
+```bash
+#acessando o OpenSSH via Terminal no Linux Mint
+Linux
+  Terminal: Ctrl + Alt + T
+    ssh seu_usuário@ENDEREÇO_IPV4_SERVIDOR (alterar o usuário e endereço IPv4 do seu servidor)
+```
+
+> **OBSERVAÇÃO:** o acesso será validado automáticamente com a chave pública/privada criada no `Linux Mint` e copiada para o servidor `Ubuntu Server`.
+
+## 04_ Atualizando os arquivos de configuração do OpenSSH Server e do PAM no Ubuntu Server
+```bash
+#fazendo o backup do arquivo de configuração do OpenSSH Server no Ubuntu Server
+#opção do comando cp: -v (verbose)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cp.1.html
+sudo cp -v /etc/ssh/sshd_config /etc/ssh/sshd_config.bkp01
+```
+```bash
+#atualizando o arquivo de configuração do PAM do Ubuntu Server do Github
+#opção do comando wget: -v (verbose), -O (output file)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
+sudo wget -v -O /etc/pam.d/sshd https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/sshd
+```
+
+## 05_ Editando os arquivos de configuração do OpenSSH Server e do PAM no Ubuntu Server
 ```bash
 #editando o arquivo de configuração do OpenSSH Server no Ubuntu Server
 #mais informações veja a documentação oficial em: https://linux.die.net/man/5/sshd_config
@@ -126,10 +154,6 @@ AuthenticationMethods publickey password
 #alterar o valor davariável ChallengeResponseAuthentication na linha: 158
 #laterar de: ChallengeResponseAuthentication no para: ChallengeResponseAuthentication yes
 ChallengeResponseAuthentication yes
-
-#descomentar a variável auth required na linha: 165
-#HABILITAR O MODÚLO DO LIBPAM DO GOOGLE PARA GERAR O QRCODE
-auth required pam_google_authenticator.so
 ```
 ```bash
 #salvar e sair do arquivo
@@ -156,7 +180,7 @@ sudo journalctl -t sshd
 sudo journalctl -xeu ssh
 ```
 
-## 03_ Acessando remotamente o OpenSSH Server via Powershell, PuTTY e Git Bash
+## 06_ Acessando remotamente o OpenSSH Server via Powershell, PuTTY e Git Bash
 ```bash
 #acessando o OpenSSH via Powershell
 Windows

@@ -162,17 +162,17 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar a variável ListenAddress na linha: 27
+#alterar as variáveies ListenAddress nas linhas: 27 até 28
 #ListenAddress 172.16.1.xxx para: SEU_ENDEREÇO_IPV4_DO_UBUNTU
 #OBSERVAÇÃO: ALTERAR O ENDEREÇO IPv4 CONFORME A SUA NECESSIDADE
 ListenAddress SEU_ENDEREÇO_IPV4_DO_UBUNTU
 ListenAddress SEU_ENDEREÇO_IPV6_DO_UBUNTU
 
-#alterar a variável AllowUsers na linha: 77
+#alterar a variável AllowUsers na linha: 98
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO
 
-#alterar a variável AllowGroups na linha: 83
+#alterar a variável AllowGroups na linha: 104
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO
 ```
@@ -310,28 +310,15 @@ Entendendo a saída do comando: __`w`__<br>
 
 ```bash
 #verificando os usuários logados remotamente no Ubuntu Server
-#opção do comando who: -H (heading), -a (all)
+#opção do comando loginctl: -a (all)
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/who.1.html
-sudo who -Ha
+sudo loginctl -a
 ```
 
-Entendendo a saída do comando: __`who`__<br>
+Entendendo a saída do comando: __`loginctl -a`__<br>
 | **Campo** | **Valor** | **Descrição** |
 | :-------- | :-------- | :------------ |
-| 👤 **NAME** | `vaamonde` | Nome da conta do usuário que está atualmente conectado ao sistema. |
-| 🖥️ **LINE** | `pts/0` | Identificação do terminal utilizado pelo usuário. `pts` indica um terminal virtual, geralmente associado a uma conexão SSH ou terminal remoto. |
-| 🕒 **TIME** | `12:21` | Horário em que o usuário iniciou sua sessão no sistema. |
-| ⏸️ **IDLE** | `00:00` | Tempo decorrido desde a última atividade do usuário no terminal. |
-| ⚙️ **PID** | `1250` | Identificador do processo associado à sessão de login do usuário (Process ID). |
-| 🌐 **COMMENT** | `(172.16.1.113)` | Origem da conexão do usuário. Quando apresenta um endereço IP entre parênteses, identifica o host remoto de onde a sessão foi iniciada. |
-| 🚪 **EXIT** | `00:00` | Informação relacionada ao status de saída do processo, quando disponibilizada pelo sistema. |
----
 
-```bash
-#verificando os usuários logados no Ubuntu Server
-#mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/users.1.html
-users
-```
 
 ## 06_ Criando um usuário Administrador no Ubuntu Server
 
@@ -411,7 +398,7 @@ sudo getent group sudo
 #abrindo um segundo Terminal TTY (Teletype) no Ubuntu Server
 Atalho: Alt + F2
 
-Ubuntu 22.04.5 LTS wsseunome tty2
+Ubuntu 26.04.11 LTS srvseunome tty2
   wsseunome login: admin
   Password: sua_senha
 

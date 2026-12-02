@@ -1,0 +1,79 @@
+# Autor: Robson Vaamonde
+# Site: www.procedimentosemti.com.br
+# Facebook: facebook.com/ProcedimentosEmTI
+# Facebook: facebook.com/BoraParaPratica
+# YouTube: youtube.com/BoraParaPratica
+# Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
+# Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
+# Data de criação: 02/12/2026
+# Data de atualização: 02/12/2026
+# Versão: 0.01
+# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64
+# Testado e homologado para a versão do OpenSSH Server v10.x
+#
+# Arquivo: /etc/pam.d/sshd
+# Configuração do PAM (Pluggable Authentication Modules) para o serviço do Secure Shell
+#
+# Autenticação padrão do Linux (Un*x), responsável por validar a senha do usuário
+# utilizando o arquivo /etc/passwd e /etc/shadow. Se você quiser utilizar somente
+# Chave Pública + 2FA (sem senha), comente a linha: @include common-auth
+@include common-auth
+#
+# Autenticação 2FA TOTP utilizando o Google Authenticator (libpam-google-authenticator),
+# essa linha deve ficar SEMPRE abaixo da linha: @include common-auth, para o servidor
+# solicitar primeiro a senha e depois o código de verificação (Verification code).
+# A opção: nullok permite o login de usuários que ainda não configuraram o 2FA, utilizar
+# somente na fase de migração, depois da configuração do 2FA de todos os usuários, remover.
+# Instalação do LibPAM: sudo apt install libpam-google-authenticator
+# Configuração do 2FA do usuário (sem o sudo): google-authenticator -t -d -f -r 3 -R 30 -w 3
+#auth required pam_google_authenticator.so nullok
+#
+# Negar o login de usuários que não sejam o ROOT quando o arquivo /etc/nologin existir
+account    required     pam_nologin.so
+#
+# Descomente e edite o arquivo /etc/security/access.conf se você precisar definir limites
+# de acesso complexos que são difíceis de expressar no arquivo sshd_config
+# account  required     pam_access.so
+#
+# Autorização padrão do Linux (Un*x)
+@include common-account
+#
+# O SELinux precisa ser a primeira regra de sessão. Isso garante que qualquer contexto
+# remanescente tenha sido limpo. Sem isso é possível que um módulo execute código no
+# domínio errado.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so close
+#
+# Definir o atributo de processo loginuid
+session    required     pam_loginuid.so
+#
+# Criar um novo chaveiro (keyring) de sessão
+session    optional     pam_keyinit.so force revoke
+#
+# Configuração e encerramento padrão da sessão do Linux (Un*x)
+@include common-session
+#
+# Imprimir a mensagem do dia (MOTD) após o login bem-sucedido. Inclui uma parte gerada
+# dinamicamente do arquivo /run/motd.dynamic e uma parte estática (editável pelo
+# administrador) do arquivo /etc/motd. Obs: no arquivo sshd_config está: PrintMotd no
+session    optional     pam_motd.so  motd=/run/motd.dynamic
+session    optional     pam_motd.so noupdate
+#
+# Imprimir o status da caixa de correio do usuário após o login bem-sucedido
+session    optional     pam_mail.so standard noenv # [1]
+#
+# Configurar os limites do usuário a partir do arquivo /etc/security/limits.conf
+session    required     pam_limits.so
+#
+# Ler as variáveis de ambiente dos arquivos /etc/environment e /etc/security/pam_env.conf
+session    required     pam_env.so # [1]
+# No Debian 4.0 (etch), as variáveis de ambiente relacionadas ao idioma (locale) foram
+# movidas para o arquivo /etc/default/locale, então leia esse arquivo também
+session    required     pam_env.so envfile=/etc/default/locale
+#
+# O SELinux precisa intervir no momento do login para garantir que o processo seja
+# iniciado no contexto de segurança padrão correto. Somente as sessões que devem ser
+# executadas no contexto do usuário devem ser executadas após essa linha.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so open
+#
+# Atualização padrão de senhas do Linux (Un*x)
+@include common-password
