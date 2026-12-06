@@ -168,11 +168,11 @@ INSERT
 ListenAddress SEU_ENDEREÇO_IPV4_DO_UBUNTU
 ListenAddress SEU_ENDEREÇO_IPV6_DO_UBUNTU
 
-#alterar a variável AllowUsers na linha: 98
+#alterar a variável AllowUsers na linha: 107
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO
 
-#alterar a variável AllowGroups na linha: 104
+#alterar a variável AllowGroups na linha: 113
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO
 ```
@@ -317,8 +317,18 @@ sudo loginctl -a
 
 Entendendo a saída do comando: __`loginctl -a`__<br>
 | **Campo** | **Valor** | **Descrição** |
-| :-------- | :-------- | :------------ |
-
+| :--- | :--- | :--- |
+| 🆔 **SESSION** | `16`, `17`, `72` | Identificador único da sessão de login registrada pelo systemd-logind. |
+| 👤 **UID** | `1000` | Identificador numérico (User ID) do usuário associado à sessão. |
+| 🙍 **USER** | `vaamonde` | Nome da conta de usuário responsável pela sessão. |
+| 🖥️ **SEAT** | `-` | Identificação do dispositivo físico de acesso. O sinal `-` indica que não existe um Seat associado. |
+| ⚙️ **LEADER** | `3270`, `3279`, `6362` | PID (Process ID) do processo líder associado à sessão. |
+| 🏷️ **CLASS** | `user`, `manager` | Classificação da sessão. `user` representa uma sessão de usuário e `manager` uma sessão associada ao gerenciador de usuário do systemd. |
+| ⌨️ **TTY** | `-` | Terminal (TeleTYpewriter) associado à sessão. O sinal `-` indica que não existe um TTY específico registrado. |
+| 💤 **IDLE** | `no` | Indica se a sessão está ociosa. `no` significa que não está marcada como ociosa. |
+| 🕒 **SINCE** | `-` | Data e hora desde quando a sessão está ociosa. O sinal `-` indica que não existe horário registrado. |
+| 📊 **SESSIONS LISTED** | `3 sessions listed.` | Informa que foram encontradas três sessões registradas pelo systemd-logind. |
+---
 
 ## 06_ Criando um usuário Administrador no Ubuntu Server
 
@@ -427,11 +437,11 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#adicionando o usuário Admin na variável AllowUsers na linha: 77
+#adicionando o usuário Admin na variável AllowUsers na linha: 107
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO admin
 
-#adicionando o grupo Admin na variável AllowGroups na linha: 83
+#adicionando o grupo Admin na variável AllowGroups na linha: 113
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO admin
 ```
@@ -442,6 +452,7 @@ ESC SHIFT :x <Enter>
 ```bash
 #testando o arquivo de configuração do OpenSSH Server no Ubuntu Server
 #opção do comando sshd: -T (text mode check configuration)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/sshd
 sudo sshd -T
 ```
 ```bash

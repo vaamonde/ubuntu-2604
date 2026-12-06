@@ -6,8 +6,8 @@
 # Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 11/10/2021
-# Data de atualização: 02/12/2026
-# Versão: 0.17
+# Data de atualização: 06/12/2026
+# Versão: 0.18
 # Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64
 # Testado e homologado para a versão do OpenSSH Server v10.x
 #
@@ -88,8 +88,13 @@ HostKey /etc/ssh/ssh_host_rsa_key
 HostKey /etc/ssh/ssh_host_ecdsa_key
 HostKey /etc/ssh/ssh_host_ed25519_key
 #
-# Limite as cifras àquelas aprovadas pelo FIPS e use somente cifras no modo contador (CTR).
-Ciphers aes128-ctr,aes192-ctr,aes256-ctr
+# Define quais algoritmos de criptografia podem ser utilizados para proteger os dados 
+# transmitidos durante a conexão SSH.
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+#
+# Define quais algoritmos podem ser utilizados para verificar a integridade e a 
+# autenticidade das mensagens transmitidas durante a conexão SSH
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
 #
 # Configuração dos Log's do Servidor de OpenSSH, recomendado utilizar junto com os 
 # arquivos de configuração: hosts.allow e hosts.deny para geração de log´s detalhados 
@@ -196,8 +201,9 @@ TCPKeepAlive no
 KerberosAuthentication no
 GSSAPIAuthentication no
 #
-# Ativar a compactação após autenticação bem-sucedida (aumentar a segurança e desempenho)
-Compression yes
+# Controla a compactação dos dados durante a comunicação SSH. Isso pode reduzir o 
+# consumo de banda, mas exige processamento adicional.
+Compression no
 #
 # Não procure o nome do host remoto utilizando o serviço do DNS
 UseDNS no

@@ -115,7 +115,7 @@ Linux
     ssh seu_usuário@ENDEREÇO_IPV4_SERVIDOR (alterar o usuário e endereço IPv4 do seu servidor)
 ```
 
-> **OBSERVAÇÃO:** o acesso será validado automáticamente com a chave pública/privada criada no `Linux Mint` e copiada para o servidor `Ubuntu Server`.
+> **OBSERVAÇÃO:** o acesso será validado automaticamente com a chave pública/privada criada no `Linux Mint` e copiada para o servidor `Ubuntu Server`.
 
 ## 04_ Atualizando os arquivos de configuração do OpenSSH Server e do PAM no Ubuntu Server
 ```bash
@@ -147,13 +147,16 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#descomentar a variável AuthenticationMethods na linha: 38
-#SOLICITAR PRIMEIRO A CHAVE PÚBLICA E DEPOIS SOLICITAR A SENHA DO USUÁRIO
-AuthenticationMethods publickey password
+#descomentar a variável AuthenticationMethods na linha: 39
+AuthenticationMethods publickey,keyboard-interactive
 
-#alterar o valor davariável ChallengeResponseAuthentication na linha: 158
-#laterar de: ChallengeResponseAuthentication no para: ChallengeResponseAuthentication yes
+#alterar o valor da variável KbdInteractiveAuthentication na linha: 56
+#alterar de: KbdInteractiveAuthentication no para: KbdInteractiveAuthentication yes
 ChallengeResponseAuthentication yes
+
+#descomentar a variável Match Address na linha: 208
+Match Adddress 172.16.1.0/24
+  AuthenticationMethods publickey,keyboard-interactive keyboard-interactive
 ```
 ```bash
 #salvar e sair do arquivo
@@ -162,7 +165,30 @@ ESC SHIFT :x <Enter>
 ```bash
 #testando o arquivo de configuração do OpenSSH Server no Ubuntu Server
 #opção do comando sshd: -T (text mode check configuration)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/sshd
 sudo sshd -T
+```
+```bash
+#editando o arquivo de configuração do PAM no Ubuntu Server
+#mais informações veja a documentação oficial em: https://linux.die.net/man/8/pam_unix
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/vi
+sudo vim /etc/pam.d/sshd
+```
+```bash
+#habilitando o número de linhas do arquivo sshd_config
+ESC SHIFT :set number <Enter>
+```
+```bash
+#entrando no modo de edição do editor de texto VIM
+INSERT
+```
+```bash
+#descomentar a variável auth reqired na linha: 29
+auth required pam_google_authenticator.so nullok
+```
+```bash
+#salvar e sair do arquivo
+ESC SHIFT :x <Enter>
 ```
 ```bash
 #reiniciar e verificar o status do serviço do OpenSSH Server no Ubuntu Server
@@ -180,7 +206,28 @@ sudo journalctl -t sshd
 sudo journalctl -xeu ssh
 ```
 
-## 06_ Acessando remotamente o OpenSSH Server via Powershell, PuTTY e Git Bash
+## 06_ Gerando o 2FA (two-factor authentication) do usuário de conexão do OpenSSH Server no Ubuntu Server
+```bash
+#gerando as configurações do 2FA (two-factor authentication) do usuário no Ubuntu Server
+#opções do comando google-authenticator: -t (time-based), -d (disallow-reuse), -f (force), 
+#-r (rate-limit), -R (rate-time), -w (windows-size)
+#mais informações acesse a documentação oficial em: https://man.archlinux.org/man/google-authenticator.1.en
+google-authenticator -t -d -f -r 3 -R 30 -w 3
+```
+```bash
+#parear um novo serviço utilizando o software Autenticador 2FA no Android
+Your new secret key is: SUA_SECRET_GERADA_AUTOMATICAMENTE
+Enter code from app (-1 to skip): SEU_CÓDIGO_GERADO_NO_2FA
+Code confirmed
+Your emergency scratch codes are:
+  51919297
+  14823680
+  38682734
+  87544089
+  30907002
+```
+
+## 07_ Acessando remotamente o OpenSSH Server via Powershell, PuTTY e Git Bash
 ```bash
 #acessando o OpenSSH via Powershell
 Windows

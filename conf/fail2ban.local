@@ -6,8 +6,8 @@
 # Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 21/11/2026
-# Data de atualização: 21/11/2026
-# Versão: 0.01
+# Data de atualização: 06/12/2026
+# Versão: 0.02
 # Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
 # Testado e homologado para a versão do Fail2Ban v1.1.x
 #
@@ -27,17 +27,3 @@ pidfile = /var/run/fail2ban/fail2ban.pid
 dbfile = /var/lib/fail2ban/fail2ban.sqlite3
 dbpurgeage = 30d
 dbmaxmatches = 50
-#
-#Configuração das Políticas de Banimento mais Restritiva do Fail2Ban
-bantime = 1h
-findtime = 10m
-maxretry = 3
-
-#====== BLOCO DE CONFIGURAÇÃO DE REINCIDÊNCIA ======
-[recidive]
-#
-#Configuração das Políticas de Banimento de Reincidência do Fail2Ban
-enabled = true
-bantime = 7d
-findtime = 7d
-maxretry = 5

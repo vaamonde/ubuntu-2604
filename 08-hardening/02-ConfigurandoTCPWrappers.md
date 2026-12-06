@@ -111,6 +111,7 @@ ALL: ALL: spawn /bin/echo "$(date -u) | Serviço Local %d | Porta Local %R | Hos
 #salvar e sair do arquivo
 ESC SHIFT :x <Enter>
 ```
+
 Entendendo a configuração do arquivo: __`/etc/hosts.deny`__<br>
 | **Configuração** | **Descrição** | **Explicação** |
 |------------------|---------------|----------------|
@@ -255,14 +256,14 @@ sudo tail -f /var/log/allow-ssh.log
 Entendendo a saída do Log do arquivo: __`/var/log/allow-ssh.log`__<br>
 | **Informação** | **Valor ilustrativo** | **Significado** |
 |----------------|-----------------------|-----------------|
-| Data e hora | `2026-11-20 19:30:15 UTC` | Momento em que o registro foi gerado. |
-| Serviço local | `sshd` | Serviço SSH que recebeu a conexão. |
-| Porta local | `172.16.1.20.22` | Endereço IP e porta do servidor SSH. |
-| Host local | `172.16.1.20` | Endereço IP do servidor. |
-| Hostname | `srvvaamonde` | Nome do servidor. |
-| Host remoto | `172.16.1.101` | Identificação do cliente remoto. |
-| Porta remota | `54321` | Porta de origem do cliente remoto. |
-| Processo local | `1250` | Identificador PID do processo servidor SSH. |
+| *Data e hora* | `2026-11-20 19:30:15 UTC` | Momento em que o registro foi gerado. |
+| *Serviço local* | `sshd` | Serviço SSH que recebeu a conexão. |
+| *Porta local* | `172.16.1.20.22` | Endereço IP e porta do servidor SSH. |
+| *Host local* | `172.16.1.20` | Endereço IP do servidor. |
+| *Hostname* | `srvvaamonde` | Nome do servidor. |
+| *Host remoto* | `172.16.1.101` | Identificação do cliente remoto. |
+| *Porta remota* | `54321` | Porta de origem do cliente remoto. |
+| *Processo local* | `1250` | Identificador PID do processo servidor SSH. |
 ---
 
 > **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO TCP WRAPPERS A SEGUINTE FRASE: *Configuração do TCP Wrappers On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*

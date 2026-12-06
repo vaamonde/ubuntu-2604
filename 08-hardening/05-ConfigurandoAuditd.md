@@ -115,11 +115,11 @@ sudo cp -v /etc/audit/auditd.conf /etc/audit/auditd.conf.old
 
 #atualizando o arquivo de configuração do Auditd do Github
 #opção do comando wget: -v (verbose), -O (output file)
-sudo wget -v -O /etc/audit/auditd.conf https://raw.githubusercontent.com/vaamonde/ubuntu-2204/main/conf/auditd.conf
+sudo wget -v -O /etc/audit/auditd.conf https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/auditd.conf
 
 #atualizando o arquivo de configuração das Regras do Auditd do Github
 #opção do comando wget: -v (verbose), -O (output file)
-sudo wget -v -O /etc/audit/rules.d/wsvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2204/main/conf/wsvaamonde.rules
+sudo wget -v -O /etc/audit/rules.d/wsvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/wsvaamonde.rules
 ```
 
 ## 06_ Editando os arquivos de configuração do serviço e regras do Auditd no Ubuntu Server
