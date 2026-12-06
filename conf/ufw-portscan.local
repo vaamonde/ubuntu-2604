@@ -1,0 +1,8 @@
+# Arquivo: /etc/fail2ban/jail.d/ufw-portscan.local  (OPCIONAL)
+[ufw-portscan]
+enabled  = true
+filter   = ufw-portscan
+backend  = systemd
+maxretry = 10
+findtime = 1m
+bantime  = 1h

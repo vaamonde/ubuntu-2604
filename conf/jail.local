@@ -7,12 +7,13 @@
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 21/11/2026
 # Data de atualização: 06/12/2026
-# Versão: 0.02
-# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
+# Versão: 0.03
+# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64
 # Testado e homologado para a versão do Fail2Ban v1.1.x
 #
-#====== BLOCO DE CONFIGURAÇÃO PADRÃO DO JAIL LOCAL======
+#====== BLOCO DE CONFIGURAÇÃO PADRÃO DO JAIL LOCAL ======
 [DEFAULT]
+#
 #Configuração dos endereços IPv4 e IPv6 sem banimento do Fail2Ban
 ignoreip = 127.0.0.1/8 ::1
 #
@@ -25,7 +26,7 @@ maxretry = 3
 bantime.increment = true
 bantime.factor = 1
 bantime.maxtime = 1w
-bantime.rndtime  = 5m
+bantime.rndtime = 5m
 #
 #Configuração da ação utilizada de banimento do Fail2Ban
 banaction = ufw

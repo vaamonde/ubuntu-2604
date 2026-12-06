@@ -10,14 +10,14 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `21/11/2026`<br>
-**Data de atualização:** `05/12/2026`<br>
-**Versão:** `0.02`<br>
+**Data de atualização:** `06/12/2026`<br>
+**Versão:** `0.03`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
 ---
 
-> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO OPENSSH A SEGUINTE FRASE: *Configuração do Fail2Ban On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
+> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO FAIL2BAN A SEGUINTE FRASE: *Configuração do Fail2Ban On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
 >
 > COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS DO LINKEDIN: `@Robson Vaamonde` E NO INSTAGRAM: `@procedimentoem` MARCANDO COM AS HASHTAGS ABAIXO E COPIANDO O CONTEÚDO ESTUDADO DESSA INSTALAÇÃO: 
 >
@@ -35,6 +35,14 @@ Site Oficial do Fail2Ban: http://www.fail2ban.org/<br>
 
 **Conteúdo estudado nessa configuração:**<br>
 [#00_ Principais arquivos de configuração desse procedimento no Ubuntu Server](#00_-principais-arquivos-de-configuração-desse-procedimento-no-ubuntu-server)<br>
+[#01_ Instalando o Fail2Ban no Ubuntu Server](#01_-instalando-o-fail2ban-no-ubuntu-server)<br>
+[#02_ Habilitando o Serviço do Fail2Ban no Ubuntu Server](#02_-habilitando-o-serviço-do-fail2ban-no-ubuntu-server)<br>
+[#03_ Verificando o Serviço do Fail2Ban no Ubuntu Server](#03_-verificando-o-serviço-do-fail2ban-no-ubuntu-server)<br>
+[#04_ Verificando a Versão do Fail2Ban no Ubuntu Server](#04_-verificando-a-versão-do-fail2ban-no-ubuntu-server)<br>
+[#05_ Atualizando os arquivos de configuração do Fail2Ban no Ubuntu Server](#05_-atualizando-os-arquivos-de-configuração-do-fail2ban-no-ubuntu-server)<br>
+[#06_ Editando os arquivos de configuração do Fail2Ban no Ubuntu Server](#06_-editando-os-arquivos-de-configuração-do-fail2ban-no-ubuntu-server)<br>
+[#07_ Configurando o Monitoramento e Jail (Cadeia/Jaula) do serviço do OpenSSH no Ubuntu Server](#07_-configurando-o-monitoramento-e-jail-cadeiajaula-do-serviço-do-openssh-no-ubuntu-server)<br>
+[#08_ Reiniciando e Aplicando as novas regras de Jail (Cadeia/Jaula) do Fail2Ban no Ubuntu Server](#08_-reiniciando-e-aplicando-as-novas-regras-de-jail-cadeiajaula-do-fail2ban-no-ubuntu-server)<br>
 
 
 | **🔐 Tecnologia** | **📖 O que é?** | **🎯 Para que serve?** |
@@ -89,7 +97,7 @@ sudo systemctl enable fail2ban
 sudo systemctl start fail2ban
 ```
 
-## 03_ Verificando o Serviço e Versão do Fail2Ban no Ubuntu Server
+## 03_ Verificando o Serviço do Fail2Ban no Ubuntu Server
 ```bash
 #verificando o serviço do Fail2Ban no Ubuntu Server
 #opções do comando systemctl: status (runtime status information), restart (Stop and then start
@@ -108,6 +116,8 @@ sudo systemctl start fail2ban
 #mais informações acesse a documentação oficial em: https://www.man7.org/linux/man-pages/man1/journalctl.1.html
 sudo journalctl -xeu fail2ban
 ```
+
+## 04_ Verificando a Versão do Fail2Ban no Ubuntu Server
 
 > **OBSERVAÇÃO IMPORTANTE:** Por que sempre é necessário verificar a versão do serviço de rede que você está implementando ou configurando no Servidor Ubuntu Server, devido as famosas falhas de segurança chamadas de: *CVE (Common Vulnerabilities and Exposures)*, com base na versão utilizada podemos pesquisar no site do **Ubuntu Security CVE Reports:** https://ubuntu.com/security/cves as falhas de segurança encontradas e corrigidas da versão do nosso aplicativo, o que ela afeta, se foi corrigida e como aplicar a correção.
 
@@ -154,7 +164,7 @@ sudo wget -v -O /etc/fail2ban/jail.d/sshd.conf https://raw.githubusercontent.com
 sudo vim /etc/fail2ban/fail2ban.local
 ```
 ```bash
-#habilitando o número de linhas do arquivo sshd_config
+#habilitando o número de linhas do arquivo fail2ban.local
 ESC SHIFT :set number <Enter>
 ```
 ```bash
@@ -177,7 +187,7 @@ ESC SHIFT :x <Enter>
 sudo vim /etc/fail2ban/jail.local
 ```
 ```bash
-#habilitando o número de linhas do arquivo sshd_config
+#habilitando o número de linhas do arquivo jail.local
 ESC SHIFT :set number <Enter>
 ```
 ```bash
@@ -185,11 +195,11 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar a linha: 17 conforme sua necessidade de liberação de endereços
+#alterar a linha: 18 conforme sua necessidade de liberação de endereços
 #Configuração dos endereços IPv4 e IPv6 sem banimento do Fail2Ban
 ignoreip = 127.0.0.1/8 ::1
 #
-#alterar as linhas: 20 até 22 conforme sua necessidade de tempo de Banimento
+#alterar as linhas: 21 até 23 conforme sua necessidade de tempo de Banimento
 #Configurações globais de banimento do Fail2Ban
 bantime = 1h
 findtime = 10m
@@ -205,7 +215,7 @@ ESC SHIFT :x <Enter>
 sudo vim /etc/fail2ban/jail.d/recidive.conf
 ```
 ```bash
-#habilitando o número de linhas do arquivo sshd_config
+#habilitando o número de linhas do arquivo recidive.conf
 ESC SHIFT :set number <Enter>
 ```
 ```bash
@@ -213,7 +223,7 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 30 até 32 conforme sua necessidade de tempo de Banimento
+#alterar as linhas: 32 até 34 conforme sua necessidade de tempo de Banimento
 #Configurações globais de banimento da Reincidência do Fail2Ban
 findtime = 7d
 bantime = 7d
@@ -243,7 +253,7 @@ sudo rm -v /etc/fail2ban/jail.d/defaults-debian.conf
 sudo vim /etc/fail2ban/jail.d/sshd.conf
 ```
 ```bash
-#habilitando o número de linhas do arquivo sshd_config
+#habilitando o número de linhas do arquivo sshd.conf
 ESC SHIFT :set number <Enter>
 ```
 ```bash
@@ -251,7 +261,9 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 36 até 45 conforme sua necessidade de tempo de Banimento
+#alterar as linhas: 29 até 44 conforme sua necessidade de tempo de Banimento
+# Modo do filtro: aggressive (falhas de senha, varreduras e erros de negociação do SSH)
+mode = aggressive
 # Número máximo de tentativas falhas permitidas antes de aplicar o banimento
 maxretry = 3
 # Janela de tempo (10 minutos) para contar as tentativas falhas
@@ -277,7 +289,7 @@ sudo fail2ban-client -t
 #reiniciando o serviço do Fail2Ban no Ubuntu Server
 #opções do comando systemctl: status (runtime status information), restart (Stop and then 
 #start one or more units)
-#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.htmln)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.html
 sudo systemctl restart fail2ban
 sudo systemctl status fail2ban
 ```
@@ -325,7 +337,7 @@ Entendendo a saída do comando: __`fail2ban-client status sshd`__
 ---
 
 
-> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO OPENSSH A SEGUINTE FRASE: *Configuração do Fail2Ban On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
+> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO FAIL2BAN A SEGUINTE FRASE: *Configuração do Fail2Ban On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
 >
 > COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS DO LINKEDIN: `@Robson Vaamonde` E NO INSTAGRAM: `@procedimentoem` MARCANDO COM AS HASHTAGS ABAIXO E COPIANDO O CONTEÚDO ESTUDADO DESSA INSTALAÇÃO: 
 >
