@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `29/09/2026`<br>
-**Data de atualização:** `18/11/2026`<br>
-**Versão:** `0.02`<br>
+**Data de atualização:** `06/12/2026`<br>
+**Versão:** `0.03`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -162,17 +162,17 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as variáveies ListenAddress nas linhas: 27 até 28
+#alterar as variáveies ListenAddress nas linhas: 25 até 26
 #ListenAddress 172.16.1.xxx para: SEU_ENDEREÇO_IPV4_DO_UBUNTU
 #OBSERVAÇÃO: ALTERAR O ENDEREÇO IPv4 CONFORME A SUA NECESSIDADE
 ListenAddress SEU_ENDEREÇO_IPV4_DO_UBUNTU
 ListenAddress SEU_ENDEREÇO_IPV6_DO_UBUNTU
 
-#alterar a variável AllowUsers na linha: 112
+#alterar a variável AllowUsers na linha: 117
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO
 
-#alterar a variável AllowGroups na linha: 118
+#alterar a variável AllowGroups na linha: 124
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO
 ```
@@ -351,7 +351,7 @@ sudo adduser admin
   Is the information correct? [Y/n] y <Enter>
 ```
 ```bash
-#listando o usuário criado no arquivo passwd
+#listando o usuário criado no arquivo passwd no Ubuntu Server
 #opção do comando cat: -n (number line)
 #opção do redirecionador |: Conecta a saída padrão com a entrada padrão de outro comando
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
@@ -359,13 +359,13 @@ sudo adduser admin
 sudo cat -n /etc/passwd | grep admin
 ```
 ```bash
-#listando o usuário criado com o comando getent (MAIS SIMPLES)
+#listando o usuário criado com o comando getent (MAIS SIMPLES) no Ubuntu Server
 #opção do comando getent: passwd (the database system user)
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/getent.1.html
 sudo getent passwd admin
 ```
 ```bash
-#listando o grupo criado no arquivo group
+#listando o grupo criado no arquivo group no Ubuntu Server
 #opção do comando cat: -n (number line)
 #opção do redirecionador |: Conecta a saída padrão com a entrada padrão de outro comando
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
@@ -373,7 +373,7 @@ sudo getent passwd admin
 sudo cat -n /etc/group | grep admin
 ```
 ```bash
-#listando o grupo criado com o comando getent (MAIS SIMPLES)
+#listando o grupo criado com o comando getent (MAIS SIMPLES) no Ubuntu Server
 #opção do comando getent: group (the database system group)
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/getent.1.html
 sudo getent group admin
@@ -381,23 +381,23 @@ sudo getent group admin
 
 ## 07_ Adicionando o usuário Admin no grupo SUDO (Super User Do) do Ubuntu Server
 ```bash
-#adicionando o usuário Admin ao grupo do SUDO
+#adicionando o usuário Admin ao grupo do SUDO no Ubuntu Server
 #opção do comando usermod: -a (append), -G (groups)
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man8/usermod.8.html
 sudo usermod -a -G sudo admin
 ```
 ```bash
-#verificando os grupos do usuário Admin
+#verificando os grupos do usuário Admin no Ubuntu Server
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/groups.1.html
 sudo groups admin
 ```
 ```bash
-#verificando as identificações de grupos do usuário Admin
+#verificando as identificações de grupos do usuário Admin no Ubuntu Server
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/id.1.html
 sudo id admin
 ```
 ```bash
-#verificando as informações do grupo SUDO
+#verificando as informações do grupo SUDO no Ubuntu Server
 #opção do comando getent: group (the database system group)
 #mais informações veja a documentação oficial em: https://man7.org/linux/man-pages/man1/getent.1.html
 sudo getent group sudo
@@ -437,11 +437,11 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#adicionando o usuário Admin na variável AllowUsers na linha: 107
+#adicionando o usuário Admin na variável AllowUsers na linha: 117
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO admin
 
-#adicionando o grupo Admin na variável AllowGroups na linha: 113
+#adicionando o grupo Admin na variável AllowGroups na linha: 124
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO admin
 ```

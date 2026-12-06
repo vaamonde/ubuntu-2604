@@ -16,12 +16,13 @@
 14. Configuração do Firewall UFW                          OK
 15. Hardening OpenSSH                                     OK
 16. Hardening TCP Wrappers                                OK
-17. Hardening OpenSSH + Certificado + 2FAS-TOTP
+17. Hardening OpenSSH + Certificado + 2FA-TOTP            OK
+18. Hardening Fail2Ban                                    OK
+19. Hardening Auditoria AuditD                            OK
 ------------------------------------------------------------
-18. Hardening Fail2Ban
-19. Hardening AppAmor
-20. Hardening Syslog
-21. Hardening Auditoria
+
+20. Hardening AppAmor
+21. Hardening Syslog
 22. Hardening Systemctl
 23. Hardening PAM - Libpam
 24. Hardening Kernel - Módulos

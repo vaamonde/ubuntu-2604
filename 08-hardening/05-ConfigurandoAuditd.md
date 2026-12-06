@@ -1,179 +1,224 @@
-#Autor: Robson Vaamonde<br>
-#Procedimentos em TI: http://procedimentosemti.com.br<br>
-#Bora para Prática: http://boraparapratica.com.br<br>
-#Robson Vaamonde: http://vaamonde.com.br<br>
-#Facebook Procedimentos em TI: https://www.facebook.com/ProcedimentosEmTi<br>
-#Facebook Bora para Prática: https://www.facebook.com/BoraParaPratica<br>
-#Instagram Procedimentos em TI: https://www.instagram.com/procedimentoem<br>
-#YouTUBE Bora Para Prática: https://www.youtube.com/boraparapratica<br>
-#Data de criação: 12/08/2025<br>
-#Data de atualização: 02/10/2025<br>
-#Versão: 0.03<br>
+**Autor:** `Robson Vaamonde`<br>
+**Procedimentos em TI:** http://procedimentosemti.com.br<br>
+**Bora para Prática:** http://boraparapratica.com.br<br>
+**Robson Vaamonde:** http://vaamonde.com.br<br>
+**Facebook Procedimentos em TI:** https://www.facebook.com/ProcedimentosEmTi<br>
+**Facebook Bora para Prática:** https://www.facebook.com/BoraParaPratica<br>
+**Instagram Procedimentos em TI:** https://www.instagram.com/procedimentoem<br>
+**YouTUBE Bora Para Prática:** https://www.youtube.com/boraparapratica<br>
+**LinkedIn Robson Vaamonde:** https://www.linkedin.com/in/robson-vaamonde-0b029028/<br>
+**Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
-**OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DO AUDITD SE VOCÊ CONSEGUIU FAZER O DESAFIO COM A SEGUINTE FRASE: *Desafio do Auditd realizado com sucesso!!! #BoraParaPrática*
+**Data de criação:** `21/11/2026`<br>
+**Data de atualização:** `06/12/2026`<br>
+**Versão:** `0.03`<br>
 
-COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS (LINKEDIN, FACEBOOK, INSTAGRAM) MARCANDO: ROBSON VAAMONDE COM AS HASHTAGS E COPIANDO O CONTEÚDO DO DESAFIO ABAIXO: 
+> __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
-LINK DO SELO: https://github.com/vaamonde/ubuntu-2204/blob/main/selos/22-auditd.png
+---
 
-#boraparapratica #boraparaprática #vaamonde #robsonvaamonde #procedimentosemti #ubuntuserver #ubuntuserver2204 #desafiovaamonde #desafioboraparapratica #desafioauditd #desafioaudit #desafiosecurity
+> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO AUDITD A SEGUINTE FRASE: *Configuração do AuditD On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
+>
+> COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS DO LINKEDIN: `@Robson Vaamonde` E NO INSTAGRAM: `@procedimentoem` MARCANDO COM AS HASHTAGS ABAIXO E COPIANDO O CONTEÚDO ESTUDADO DESSA INSTALAÇÃO: 
+>
+> #boraparapratica #boraparaprática #vaamonde #robsonvaamonde #vavaaprova #ubuntu #ubuntuserver #ubuntuserver2604 #auditd #auditdubuntu #auditdubuntoserver #auditdubuntuserver2604
+>
+> LINK DO SELO: https://github.com/vaamonde/ubuntu-2604/blob/main/selos/23-auditd.png
 
-Conteúdo estudado nesse desafio:<br>
-#01_ Instalando o Auditd no Ubuntu Server<br>
-#02_ Habilitando o Serviço do Auditd no Ubuntu Server<br>
-#03_ Verificando o Serviço e Versão do Auditd no Ubuntu Server<br>
-#04_ Localização dos Arquivos de Configuração do Auditd no Ubuntu Server<br>
-#05_ Atualizando os arquivos de configuração do Auditd no Ubuntu Server<br>
-#06_ Editando os arquivos de configuração do serviço e regras do Auditd no Ubuntu Server<br>
-#07_ Atualizando as regras de auditoria do Auditd no Ubuntu Server<br>
-#08_ Consultando o arquivo de Log de Auditoria do Auditd no Ubuntu Server<br>
-#09_ Gerando os relatórios do arquivo de Log de Auditoria do Auditd no Ubuntu Server<br>
-#10_ Testando a regras de Auditoria do Auditd no Ubuntu Server<br>
-#11_ Entendo a saída do Log de Auditoria do Auditd no Ubuntu Server<br>
-#12_ Desafios de Auditoria do Auditd no Ubuntu Server<br>
+---
 
-Site Oficial do Auditd: https://man7.org/linux/man-pages/man8/auditd.8.html
+Release Ubuntu Server 26.04: https://documentation.ubuntu.com/release-notes/26.04/<br>
+Releases All Ubuntu Server: https://wiki.ubuntu.com/Releases<br>
+Ciclo de Lançamento do Ubuntu Server: https://ubuntu.com/about/release-cycle<br>
+Ubuntu Advantage for Infrastructure: https://ubuntu.com/advantage<br>
 
-**Sites de IA (Inteligência Artificial) indicados para os Desafios**<br>
-OpenAI ChatGPT: https://chatgpt.com<br>
-Microsoft Copilot: https://copilot.microsoft.com<br>
-Google Gemini: https://gemini.google.com<br>
-DeepSeek: https://chat.deepseek.com/<br>
-x.AI Grok: https://grok.com/<br>
+**Conteúdo estudado nessa configuração:**<br>
 
-**O QUE É E PARA QUE SERVER O AUDITD:** O auditd (Audit Daemon) é o daemon principal do Linux Audit Framework, um subsistema do kernel Linux voltado para auditoria e segurança. Ele registra eventos relevantes de segurança e alterações críticas no sistema, armazenando em logs detalhados que podem ser analisados depois. O auditd serve para monitorar, registrar e proteger o sistema contra alterações e acessos indevidos, sendo essencial para segurança, rastreabilidade e conformidade em servidores Linux.
+| **🔐 Tecnologia** | **📖 O que é?** | **🎯 Para que serve?** |
+| :---------------- | :-------------- | :--------------------- |
 
-[![Auditd](http://img.youtube.com/vi//0.jpg)]( "Auditd")
+---
+
+[![AuditD](http://img.youtube.com/vi//0.jpg)]( "AuditD")
 
 Link da vídeo aula: 
 
-## 01_ Instalando o Auditd no Ubuntu Server
-```bash
-#atualizando as listas do Apt
-sudo apt update
+## 00_ Principais arquivos de configuração desse procedimento no Ubuntu Server
 
-#instalando o Auditd no Ubuntu Server
-sudo apt install auditd audispd-plugins 
-```
+| **📁 Diretório/Arquivo** | **📖 Descrição** |
+| :----------------------- | :--------------- |
 
-## 02_ Habilitando o Serviço do Auditd no Ubuntu Server
-```bash
-#habilitando o serviço do Auditd no Ubuntu Server
-#opção do comando systemctl: daemon-reload (Reload the systemd manager configuration), 
-#enable (Enable one or more units), start (Start (activate) one or more units)
-sudo systemctl daemon-reload
-sudo systemctl enable auditd
-sudo systemctl start auditd
-```
 
-## 03_ Verificando o Serviço e Versão do Auditd no Ubuntu Server
-```bash
-#verificando o serviço do Auditd
-#opções do comando systemctl: status (runtime status information), restart (Stop and then 
-#start one or more units), stop (Stop (deactivate) one or more units), start (Start (activate) 
-#one or more units)
-sudo systemctl status auditd
-sudo systemctl restart auditd
-sudo systemctl reload auditd
-sudo systemctl stop auditd
-sudo systemctl start auditd
-
-#analisando os Log's e mensagens de erro do Auditd
-#opção do comando journalctl: x (catalog), e (pager-end), u (unit)
-sudo journalctl -xeu auditd
-
-#verificando os arquivos de configuração do Auditd
-#opção do comando augenrules: --check (test if rules have changed and need updating without overwriting audit.rules)
-sudo augenrules --check
-```
-
-**OBSERVAÇÃO IMPORTANTE:** Por que sempre é necessário verificar a versão do serviço de rede que você está implementando ou configurando no Servidor Ubuntu Server, devido as famosas falhas de segurança chamadas de: *CVE (Common Vulnerabilities and Exposures)*, com base na versão utilizada podemos pesquisar no site do **Ubuntu Security CVE Reports:** https://ubuntu.com/security/cves as falhas de segurança encontradas e corrigidas da versão do nosso aplicativo, o que ela afeta, se foi corrigida e como aplicar a correção.
-
-```bash
-#verificando as versões do Auditctl, Ausearch e Aureport
-#opção do comandos auditctl, ausearch e aureport: -v (version)
-sudo auditctl -v    #configuração das regras de auditoria do Auditd
-sudo ausearch -v    #consultar eventos no log de auditoria do Auditd
-sudo aureport -v    #gerar relatórios do sistema de auditoria do Auditd
-```
-
-## 04_ Localização dos Arquivos de Configuração do Auditd no Ubuntu Server
-```bash
 /etc/audit/                      <-- Diretório de configuração padrão do Auditd
 /etc/audit/auditd.conf           <-- Arquivo de configuração padrão do serviço do Auditd
 /etc/audit/plugins.d/            <-- Diretório dos plugins do Auditd
 /etc/audit/rules.d/              <-- Diretório das regras do Auditd
 /etc/audit/rules.d/audit.rules   <-- Arquivo de configuração padrão das regras do Auditd
 /var/log/audit/                  <-- Diretório dos logs do Auditd
+---
+
+
+## 01_ Instalando o Auditd no Ubuntu Server
+```bash
+#atualizando as lista do Apt do sources.list no Ubuntu Server
+#opção do comando apt: update (Resynchronize the package index files from their sources)
+#mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/apt.8.html
+sudo apt update
+```
+```bash
+#instalando o AuditD e Plugins no Ubuntu Server
+#opção do comando apt: install (install is followed by one or more package names)
+#mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/apt.8.html
+sudo apt install auditd audispd-plugins 
+```
+
+## 02_ Habilitando o Serviço do Auditd no Ubuntu Server
+```bash
+#habilitando o serviço do AuditD no Ubuntu Server
+#opção do comando systemctl: daemon-reload (Reload the systemd manager configuration), 
+#enable (Enable one or more units), start (Start (activate) one or more units)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.ht)
+sudo systemctl daemon-reload
+sudo systemctl enable auditd
+sudo systemctl start auditd
+```
+
+## 03_ Verificando o Serviço do Auditd no Ubuntu Server
+```bash
+#verificando o serviço do AuditD no Ubuntu Server
+#opções do comando systemctl: status (runtime status information), restart (Stop and then start
+#one or more units), stop (Stop (deactivate) one or more units), start (Start (activate) one or
+#more units)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.html
+sudo systemctl status auditd
+sudo systemctl restart auditd
+sudo systemctl reload auditd
+sudo systemctl stop auditd
+sudo systemctl start auditd
+```
+```bash
+#analisando os Log's e mensagens de erro do AuditD no Ubuntu Server
+#opção do comando journalctl: -x (catalog), -e (pager-end), -u (unit)
+#mais informações acesse a documentação oficial em: https://www.man7.org/linux/man-pages/man1/journalctl.1.html
+sudo journalctl -xeu auditd
+```
+
+## 04_ Verificando a Versão do Auditd no Ubuntu Server
+
+> **OBSERVAÇÃO IMPORTANTE:** Por que sempre é necessário verificar a versão do serviço de rede que você está implementando ou configurando no Servidor Ubuntu Server, devido as famosas falhas de segurança chamadas de: *CVE (Common Vulnerabilities and Exposures)*, com base na versão utilizada podemos pesquisar no site do **Ubuntu Security CVE Reports:** https://ubuntu.com/security/cves as falhas de segurança encontradas e corrigidas da versão do nosso aplicativo, o que ela afeta, se foi corrigida e como aplicar a correção.
+
+```bash
+#verificando as versões do Auditctl, Ausearch e Aureport
+#opção do comandos auditctl, ausearch e aureport: -v (version)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/auditctl
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/aureport
+sudo auditctl -v    #configuração das regras de auditoria do Auditd
+sudo ausearch -v    #consultar eventos no log de auditoria do Auditd
+sudo aureport -v    #gerar relatórios do sistema de auditoria do Auditd
 ```
 
 ## 05_ Atualizando os arquivos de configuração do Auditd no Ubuntu Server
 ```bash
-#fazendo o backup do arquivo de configuração do serviço do Auditd
+#fazendo o backup do arquivo de configuração do serviço do Auditd no Ubuntu Server
 #opção do comando cp: -v (verbose)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cp.1.html
 sudo cp -v /etc/audit/auditd.conf /etc/audit/auditd.conf.old
-
+```
+```bash
 #atualizando o arquivo de configuração do Auditd do Github
 #opção do comando wget: -v (verbose), -O (output file)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
 sudo wget -v -O /etc/audit/auditd.conf https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/auditd.conf
-
+```
+```bash
 #atualizando o arquivo de configuração das Regras do Auditd do Github
 #opção do comando wget: -v (verbose), -O (output file)
-sudo wget -v -O /etc/audit/rules.d/wsvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/wsvaamonde.rules
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
+sudo wget -v -O /etc/audit/rules.d/srvvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/srvvaamonde.rules
 ```
 
 ## 06_ Editando os arquivos de configuração do serviço e regras do Auditd no Ubuntu Server
 ```bash
-#editar o arquivo de configuração do Auditd
+#editar o arquivo de configuração do Auditd no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/vi
 sudo vim /etc/audit/auditd.conf
-
+```
+```bash
+#habilitando o número de linhas do arquivo auditd.conf
+ESC SHIFT :set number <Enter>
+```
+```bash
 #entrando no modo de edição do editor de texto VIM
 INSERT
 ```
 ```bash
-#alterar a linha: 61 variável do: name = pti.intra
-name = pti.intra
+#alterar a linha: 61 variável do: name = SEU.DOMÍNIO
+name = SEU.DOMÍNIO
 ```
 ```bash
 #salvar e sair do arquivo
 ESC SHIFT :x <Enter>
-
-#editar o arquivo de regras do Auditd
-sudo vim /etc/audit/rules.d/wsvaamonde.rules
-
+```
+```bash
+#editar o arquivo de regras do Auditd no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/vi
+sudo vim /etc/audit/rules.d/srvvaamonde.rules
+```
+```bash
+#habilitando o número de linhas do arquivo srvvaamonde.rules
+ESC SHIFT :set number <Enter>
+```
+```bash
 #entrando no modo de edição do editor de texto VIM
 INSERT
 ```
 ```bash
-#adicionar mais regras de monitoramento seguindo o padrão
+#adicionar mais regras de monitoramento seguindo o padrão a partir da linha: 65
 -w arquivo_ou_diretório -p permissões -k chave_para_filtro
 ```
 ```bash
 #salvar e sair do arquivo
 ESC SHIFT :x <Enter>
 ```
+```bash
+#verificando os arquivos de configuração do Auditd no Ubuntu Server
+#opção do comando augenrules: --check (test if rules have changed and need updating without overwriting audit.rules)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
+sudo augenrules --check
+```
 
-## 07_ Atualizando as regras de auditoria do Auditd no Ubuntu Server
+## 07_ Aplicando as regras de auditoria do Auditd no Ubuntu Server
 ```bash
 #reiniciando o serviço do Auditd no Ubuntu Server
-#opções do comando systemctl: restart (Stop and then start one or more units), start (Start (activate) one or more units)
+#opções do comando systemctl: status (runtime status information), restart (Stop and then 
+#start one or more units)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.html)
 sudo systemctl restart auditd
 sudo systemctl status auditd
-
-#verificando se há alguma alteração de regra existente para carregar no Auditd
+```
+```bash
+#verificando alterações de regra existente no Auditd no Ubuntu Server
 #opção do comando augenrules: --check (test if rules have changed and need updating without overwriting audit.rules)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
 sudo augenrules --check
-
-#carregando e mesclando as regras do Auditd
+```
+```bash
+#carregando e mesclando as regras do Auditd no Ubuntu Server
 #opção do comando augenrules: --load (load old or newly built rules into the kernel)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
 sudo augenrules --load
-
-#verificando as regras de auditoria ativas do Auditd
-#opção do comando auditctl: -l (List all rules 1 per line) 
+```
+```bash
+#verificando as regras de auditoria ativas do Auditd no Ubuntu Server
+#opção do comando auditctl: -l (List all rules 1 per line)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/auditctl
 sudo auditctl -l
-
-#verificando o arquivo de mesclagem de regras do Auditd
+```
+```bash
+#verificando o arquivo de mesclagem de regras do Auditd no Ubuntu Server
 #opção do comando cat: -n (number line)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
 sudo cat -n /etc/audit/audit.rules
 ```
 
@@ -181,56 +226,80 @@ sudo cat -n /etc/audit/audit.rules
 ```bash
 #listando todo o conteúdo do arquivo de Log do Auditd no Ubuntu Server
 #opção do comando cat: -n (number line)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
 sudo cat -n /var/log/audit/audit.log
-
-#pesquisando no arquivo de log ocorrências no arquivo /etc/passwd
+```
+```bash
+#pesquisando no arquivo de log ocorrências do arquivo /etc/passwd no Ubuntu Server
 #opção do comando ausearch: -f (Search for an event based on the given filename)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
 sudo ausearch -f /etc/passwd
-
-#pesquisando no arquivo de log ocorrências no arquivo /etc/passwd
+```
+```bash
+#pesquisando no arquivo de log ocorrências do arquivo /etc/passwd no Ubuntu Server
 #opção do comando ausearch: -k (Search for an event based on the given key string)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
 sudo ausearch -k passwd_changes
 ```
 
 ## 09_ Gerando os relatórios do arquivo de Log de Auditoria do Auditd no Ubuntu Server
 ```bash
-#gerando o relatório de sumário do Auditd
+#gerando o relatório de sumário do Auditd no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/aureport
 sudo aureport
-
-#gerando o relatório de modificações de contas no Auditd
+```
+```bash
+#gerando o relatório de modificações de contas no Auditd no Ubuntu Server
 #opção do comando aureport: -m (Report about account modifications)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/aureport
 sudo aureport -m 
-
-#gerando o relatório de autenticação de contas no Auditd
+```
+```bash
+#gerando o relatório de autenticação de contas no Auditd no Ubuntu Server
 #opção do comando aureport: -au (Report about authentication attempts)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/aureport
 sudo aureport -au
 ```
 
-## 10_ Testando a regras de Auditoria do Auditd no Ubuntu Server
+## 10_ Testando as regras de Auditoria do Auditd no Ubuntu Server
 ```bash
 #monitoramento em tempo real de arquivo de log do Auditd no Ubuntu Server
 #opção do comando tail: -f (output appended data as the file grows)
 #opção do comando cat: -n (number all output lines)
 #opção do redirecionador | (piper): Conecta a saída padrão com a entrada padrão de outro comando
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/tail.1.html
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
 sudo tail -f /var/log/audit/audit.log | cat -n
-
+```
+```bash
 #autenticando remotamente via ssh no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/ssh
 ssh SEU_USUÁRIO_REMOTO@ENDEREÇO_IPV4_SERVIDOR
-
+```
+```bash
 #adicionando um novo usuário de teste no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/useradd
 sudo useradd teste01
-
+```
+```bash
 #removendo o usuário de teste no Ubuntu Server
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/userdel
 sudo userdel teste01
-
+```
+```bash
 #pesquisando no arquivo de log ocorrências no arquivo /etc/passwd
 #opção do comando ausearch: -f (Search for an event based on the given filename)
 #opção do redirecionador | (piper): Conecta a saída padrão com a entrada padrão de outro comando
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/grep
 sudo ausearch -f /etc/passwd | grep passwd
-
+```
+```bash
 #pesquisando no arquivo de log ocorrências no arquivo /etc/passwd
 #opção do comando ausearch: -k (Search for an event based on the given key string)
 #opção do redirecionador | (piper): Conecta a saída padrão com a entrada padrão de outro comando
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/grep
 sudo ausearch -k passwd_changes | grep passwd
 ```
 
@@ -281,16 +350,12 @@ sudo ausearch -k passwd_changes | grep passwd
 | **OGID**           | `"root"`                    | Nome do grupo dono do arquivo (mapeado do ogid).                                       |
 
 
-========================================DESAFIOS=========================================
+> **OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DE CONFIGURAÇÃO DO AUDITD A SEGUINTE FRASE: *Configuração do AuditD On-Premises realizado com sucesso!!! Então #BoraParaPrática que #VavaAprova*
+>
+> COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS DO LINKEDIN: `@Robson Vaamonde` E NO INSTAGRAM: `@procedimentoem` MARCANDO COM AS HASHTAGS ABAIXO E COPIANDO O CONTEÚDO ESTUDADO DESSA INSTALAÇÃO: 
+>
+> #boraparapratica #boraparaprática #vaamonde #robsonvaamonde #vavaaprova #ubuntu #ubuntuserver #ubuntuserver2604 #auditd #auditdubuntu #auditdubuntoserver #auditdubuntuserver2604
+>
+> LINK DO SELO: https://github.com/vaamonde/ubuntu-2604/blob/main/selos/23-auditd.png
 
-**#12_ DESAFIO-01:** 
-
-=========================================================================================
-
-**OBSERVAÇÃO IMPORTANTE:** COMENTAR NO VÍDEO DO AUDITD SE VOCÊ CONSEGUIU FAZER O DESAFIO COM A SEGUINTE FRASE: *Desafio do Auditd realizado com sucesso!!! #BoraParaPrática*
-
-COMPARTILHAR O SELO DO DESAFIO NAS SUAS REDES SOCIAIS (LINKEDIN, FACEBOOK, INSTAGRAM) MARCANDO: ROBSON VAAMONDE COM AS HASHTAGS E COPIANDO O CONTEÚDO DO DESAFIO ABAIXO: 
-
-LINK DO SELO: https://github.com/vaamonde/ubuntu-2204/blob/main/selos/22-auditd.png
-
-#boraparapratica #boraparaprática #vaamonde #robsonvaamonde #procedimentosemti #ubuntuserver #ubuntuserver2204 #desafiovaamonde #desafioboraparapratica #desafioauditd #desafioaudit #desafiosecurity
+---

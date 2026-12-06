@@ -147,14 +147,14 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#descomentar a variável AuthenticationMethods na linha: 39
+#descomentar a variável AuthenticationMethods na linha: 38
 AuthenticationMethods publickey,keyboard-interactive
 
 #alterar o valor da variável KbdInteractiveAuthentication na linha: 56
 #alterar de: KbdInteractiveAuthentication no para: KbdInteractiveAuthentication yes
-ChallengeResponseAuthentication yes
+KbdInteractiveAuthentication yes
 
-#descomentar a variável Match Address na linha: 214
+#descomentar a variável Match Address na linha: 271
 Match Adddress 172.16.1.0/24
   AuthenticationMethods publickey,keyboard-interactive keyboard-interactive
 ```
@@ -206,7 +206,7 @@ sudo journalctl -t sshd
 sudo journalctl -xeu ssh
 ```
 
-## 06_ Gerando o 2FA (two-factor authentication) do usuário de conexão do OpenSSH Server no Ubuntu Server
+## 06_ Gerando o 2FA (Two-Factor Authentication) do usuário de conexão do OpenSSH Server no Ubuntu Server
 ```bash
 #gerando as configurações do 2FA (two-factor authentication) do usuário no Ubuntu Server
 #opções do comando google-authenticator: -t (time-based), -d (disallow-reuse), -f (force), 
@@ -216,6 +216,7 @@ google-authenticator -t -d -f -r 3 -R 30 -w 3
 ```
 ```bash
 #parear um novo serviço utilizando o software Autenticador 2FA no Android
+#OBSERVAÇÃO: LER O CÓDIGO QR-CODE GERADO NA TELA E ADICIONAR UM NOME SERVER 2FA
 Your new secret key is: SUA_SECRET_GERADA_AUTOMATICAMENTE
 Enter code from app (-1 to skip): SEU_CÓDIGO_GERADO_NO_2FA
 Code confirmed
