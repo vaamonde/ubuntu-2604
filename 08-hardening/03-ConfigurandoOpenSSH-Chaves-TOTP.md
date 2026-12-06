@@ -154,7 +154,7 @@ AuthenticationMethods publickey,keyboard-interactive
 #alterar de: KbdInteractiveAuthentication no para: KbdInteractiveAuthentication yes
 ChallengeResponseAuthentication yes
 
-#descomentar a variável Match Address na linha: 208
+#descomentar a variável Match Address na linha: 214
 Match Adddress 172.16.1.0/24
   AuthenticationMethods publickey,keyboard-interactive keyboard-interactive
 ```

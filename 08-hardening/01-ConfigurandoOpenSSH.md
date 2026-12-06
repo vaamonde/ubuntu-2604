@@ -168,11 +168,11 @@ INSERT
 ListenAddress SEU_ENDEREÇO_IPV4_DO_UBUNTU
 ListenAddress SEU_ENDEREÇO_IPV6_DO_UBUNTU
 
-#alterar a variável AllowUsers na linha: 107
+#alterar a variável AllowUsers na linha: 112
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO
 
-#alterar a variável AllowGroups na linha: 113
+#alterar a variável AllowGroups na linha: 118
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO
 ```

@@ -162,18 +162,10 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 32 até 34 conforme sua necessidade do tempo de Banimento
-#Configuração das Políticas de Banimento mais Restritiva do Fail2Ban
-bantime = 1h
-findtime = 10m
-maxretry = 3
-#
-#alterar as linhas: 40 até 43 conforme sua necessidade do tempo de Banimento
-#Configuração das Políticas de Banimento de Reincidência do Fail2Ban
-enabled = true
-bantime = 7d
-findtime = 7d
-maxretry = 5
+#Configuração das opções de Log do Fail2Ban na linha: 18
+loglevel = INFO
+logtarget = /var/log/fail2ban.log
+syslogsocket = auto
 ```
 ```bash
 #salvar e sair do arquivo
@@ -193,7 +185,11 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 31 até 33 conforme sua necessidade de tempo de Banimento
+#alterar a linha: 17 conforme sua necessidade de liberação de endereços
+#Configuração dos endereços IPv4 e IPv6 sem banimento do Fail2Ban
+ignoreip = 127.0.0.1/8 ::1
+#
+#alterar as linhas: 20 até 22 conforme sua necessidade de tempo de Banimento
 #Configurações globais de banimento do Fail2Ban
 bantime = 1h
 findtime = 10m
@@ -217,7 +213,7 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 29 até 31 conforme sua necessidade de tempo de Banimento
+#alterar as linhas: 30 até 32 conforme sua necessidade de tempo de Banimento
 #Configurações globais de banimento da Reincidência do Fail2Ban
 findtime = 7d
 bantime = 7d
@@ -255,7 +251,7 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as linhas: 31 até 41 conforme sua necessidade de tempo de Banimento
+#alterar as linhas: 36 até 45 conforme sua necessidade de tempo de Banimento
 # Número máximo de tentativas falhas permitidas antes de aplicar o banimento
 maxretry = 3
 # Janela de tempo (10 minutos) para contar as tentativas falhas
@@ -264,8 +260,6 @@ findtime = 10m
 bantime = 1h
 # Ação aplicada no banimento; aqui, integra com o UFW para bloquear o IP
 banaction = ufw
-# Modo agressivo do filtro (falhas de senha + varreduras)
-mode = aggressive
 ```
 ```bash
 #salvar e sair do arquivo
@@ -286,6 +280,12 @@ sudo fail2ban-client -t
 #mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/systemctl.1.htmln)
 sudo systemctl restart fail2ban
 sudo systemctl status fail2ban
+```
+```bash
+#testando a comunicação do Fail2Ban Client com o Fail2Ban Server no Ubuntu Server
+#opção do comando fail2ban-client: ping (tests if the server is alive)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/fail2ban-client
+sudo fail2ban-client ping
 ```
 ```bash
 #verificando o status de todos os Jails (Cadeias/Jaulas) do Fail2Ban
