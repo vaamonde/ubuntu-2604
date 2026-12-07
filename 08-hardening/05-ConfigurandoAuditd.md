@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `21/11/2026`<br>
-**Data de atualização:** `06/12/2026`<br>
-**Versão:** `0.03`<br>
+**Data de atualização:** `07/12/2026`<br>
+**Versão:** `0.04`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -33,10 +33,11 @@ Ciclo de Lançamento do Ubuntu Server: https://ubuntu.com/about/release-cycle<br
 Ubuntu Advantage for Infrastructure: https://ubuntu.com/advantage<br>
 
 **Conteúdo estudado nessa configuração:**<br>
-
 | **🔐 Tecnologia** | **📖 O que é?** | **🎯 Para que serve?** |
 | :---------------- | :-------------- | :--------------------- |
-
+| **AuditD** | Serviço de auditoria do Linux responsável por registrar eventos do sistema operacional. | Monitorar atividades, registrar eventos de segurança e permitir rastrear ações realizadas no servidor. |
+| **Audit Rules** | Conjunto de regras que define quais eventos e operações devem ser monitorados. | Determinar quais arquivos, diretórios, chamadas de sistema e atividades serão auditados. |
+| **Syscall** | Chamada de sistema utilizada por processos para solicitar serviços ao kernel Linux. | Permitir o monitoramento de operações realizadas pelos processos no sistema operacional. |
 ---
 
 [![AuditD](http://img.youtube.com/vi//0.jpg)]( "AuditD")
@@ -47,16 +48,14 @@ Link da vídeo aula:
 
 | **📁 Diretório/Arquivo** | **📖 Descrição** |
 | :----------------------- | :--------------- |
-
-
-/etc/audit/                      <-- Diretório de configuração padrão do Auditd
-/etc/audit/auditd.conf           <-- Arquivo de configuração padrão do serviço do Auditd
-/etc/audit/plugins.d/            <-- Diretório dos plugins do Auditd
-/etc/audit/rules.d/              <-- Diretório das regras do Auditd
-/etc/audit/rules.d/audit.rules   <-- Arquivo de configuração padrão das regras do Auditd
-/var/log/audit/                  <-- Diretório dos logs do Auditd
+| 📂 **`/etc/audit/`** | Diretório principal de configuração do AuditD. Armazena arquivos de configuração, regras de auditoria e definições de plugins. |
+| ⚙️ **`/etc/audit/auditd.conf`** | Arquivo principal de configuração do serviço AuditD. Define parâmetros como localização dos logs, tamanho máximo dos arquivos, política de rotação, espaço em disco e comportamento do serviço. |
+| 🔌 **`/etc/audit/plugins.d/`** | Diretório que armazena as configurações dos plugins utilizados pelo sistema de auditoria para encaminhar ou processar eventos. |
+| 📋 **`/etc/audit/rules.d/`** | Diretório destinado ao armazenamento dos arquivos de regras de auditoria. Permite organizar as regras em arquivos separados por finalidade ou categoria. |
+| 📝 **`/etc/audit/rules.d/audit.rules`** | Arquivo de regras de auditoria personalizado, quando criado pelo administrador. Suas regras são processadas pelo `augenrules` para compor o conjunto carregado no sistema. |
+| 🗄️ **`/var/log/audit/`** | Diretório destinado ao armazenamento dos registros de auditoria, incluindo o arquivo principal `audit.log`. |
+| 🔄 **`/var/run/audit/`** | Diretório de execução utilizado para armazenar arquivos temporários e informações de estado do AuditD durante o funcionamento do sistema. Normalmente, seu conteúdo é recriado a cada inicialização. |
 ---
-
 
 ## 01_ Instalando o Auditd no Ubuntu Server
 ```bash
@@ -135,7 +134,7 @@ sudo wget -v -O /etc/audit/auditd.conf https://raw.githubusercontent.com/vaamond
 #atualizando o arquivo de configuração das Regras do Auditd do Github
 #opção do comando wget: -v (verbose), -O (output file)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
-sudo wget -v -O /etc/audit/rules.d/srvvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/srvvaamonde.rules
+sudo wget -v -O /etc/audit/rules.d/50-srvvaamonde.rules https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/50-srvvaamonde.rules
 ```
 
 ## 06_ Editando os arquivos de configuração do serviço e regras do Auditd no Ubuntu Server
@@ -163,10 +162,10 @@ ESC SHIFT :x <Enter>
 ```bash
 #editar o arquivo de regras do Auditd no Ubuntu Server
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/vi
-sudo vim /etc/audit/rules.d/srvvaamonde.rules
+sudo vim /etc/audit/rules.d/50-srvvaamonde.rules
 ```
 ```bash
-#habilitando o número de linhas do arquivo srvvaamonde.rules
+#habilitando o número de linhas do arquivo 50-srvvaamonde.rules
 ESC SHIFT :set number <Enter>
 ```
 ```bash
@@ -174,8 +173,22 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#adicionar mais regras de monitoramento seguindo o padrão a partir da linha: 65
--w arquivo_ou_diretório -p permissões -k chave_para_filtro
+#adicionar mais regras de monitoramento seguindo o padrão a partir da linha: 170
+# -a always,exit => adiciona uma regra na lista exit; registra eventos
+#                   quando a chamada de sistema termina, se corresponder.
+# -F arch=b64    => limita a regra às chamadas de sistema da arquitetura 64 bits.
+# -F path=       => seleciona um arquivo/objeto específico.
+# -F dir=        => seleciona uma árvore de diretórios.
+# -F perm=       => operações: r=leitura, w=escrita, x=execução, a=atributos.
+# -k             => chave textual para localizar eventos com ausearch.
+#
+# SOBRE perm=wa:
+# w = operações de escrita/alteração no objeto monitorado.
+# a = alterações de atributos, por exemplo chmod, chown e alterações de modo.
+# Use somente as permissões necessárias. Acrescentar r ou x pode elevar
+# significativamente o volume de eventos.
+-a always,exit -F arch=ARQUITETURA -F path=DIRETÓRIO_OU_ARQUIVO  -F perm=PERMISSÃO -k CHAVE_DE_EVENTOS
+
 ```
 ```bash
 #salvar e sair do arquivo
@@ -187,8 +200,14 @@ ESC SHIFT :x <Enter>
 #mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
 sudo augenrules --check
 ```
+```bash
+#carregando as regras do Auditd no Ubuntu Server
+#opção do comando augenrules: --load (load old or newly built rules into the kernel)
+#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
+sudo augenrules --load
+```
 
-## 07_ Aplicando as regras de auditoria do Auditd no Ubuntu Server
+## 07_ Reiniciando o serviço e aplicando as regras de auditoria do Auditd no Ubuntu Server
 ```bash
 #reiniciando o serviço do Auditd no Ubuntu Server
 #opções do comando systemctl: status (runtime status information), restart (Stop and then 
@@ -198,22 +217,16 @@ sudo systemctl restart auditd
 sudo systemctl status auditd
 ```
 ```bash
-#verificando alterações de regra existente no Auditd no Ubuntu Server
-#opção do comando augenrules: --check (test if rules have changed and need updating without overwriting audit.rules)
-#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
-sudo augenrules --check
-```
-```bash
-#carregando e mesclando as regras do Auditd no Ubuntu Server
-#opção do comando augenrules: --load (load old or newly built rules into the kernel)
-#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man8/augenrules.8.html
-sudo augenrules --load
-```
-```bash
-#verificando as regras de auditoria ativas do Auditd no Ubuntu Server
+#verificando as regras de auditoria carregadas do Auditd no Ubuntu Server
 #opção do comando auditctl: -l (List all rules 1 per line)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/8/auditctl
 sudo auditctl -l
+```
+```bash
+#verificando o estado, backlog e eventos perdidos do Auditd no Ubuntu Server
+#opção do comando auditctl: -s (Report the kernel's audit subsystem status.)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/auditctl
+sudo auditctl -s
 ```
 ```bash
 #verificando o arquivo de mesclagem de regras do Auditd no Ubuntu Server
@@ -230,16 +243,32 @@ sudo cat -n /etc/audit/audit.rules
 sudo cat -n /var/log/audit/audit.log
 ```
 ```bash
-#pesquisando no arquivo de log ocorrências do arquivo /etc/passwd no Ubuntu Server
+#pesquisando alterações no arquivo /etc/passwd do Auditd no Ubuntu Server
 #opção do comando ausearch: -f (Search for an event based on the given filename)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
 sudo ausearch -f /etc/passwd
 ```
 ```bash
-#pesquisando no arquivo de log ocorrências do arquivo /etc/passwd no Ubuntu Server
-#opção do comando ausearch: -k (Search for an event based on the given key string)
+#pesquisando alterações por chaves do Auditd no Ubuntu Server
+#opção do comando ausearch: -i (Interpret numeric entities into text) -k (Search for an
+#event based on the given key string)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
-sudo ausearch -k passwd_changes
+sudo ausearch -i -k passwd_changes
+```
+```bash
+#pesquisando eventos de autenticação e gestão de contas do Auditd no Ubuntu Server
+#opção do comando ausearch: -i (Interpret numeric entities into text) -m (Search for an 
+#event matching the given message type)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
+sudo ausearch -i -m USER_LOGIN,USER_AUTH,USER_ACCT,USER_MGMT,ADD_USER,DEL_USER
+```
+```bash
+#pesquisando eventos do dia do Auditd no Ubuntu Server
+#opção do comando ausearch: -i (Interpret numeric entities into text) -k (Search for an
+#event based on the given key string), -ts (Search for events with time stamps equal to
+#or after the given end time)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ausearch
+sudo ausearch -i -k sshd_config_changes -ts today
 ```
 
 ## 09_ Gerando os relatórios do arquivo de Log de Auditoria do Auditd no Ubuntu Server

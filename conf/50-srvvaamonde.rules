@@ -1,0 +1,169 @@
+# Autor: Robson Vaamonde
+# Site: www.procedimentosemti.com.br
+# Facebook: facebook.com/ProcedimentosEmTI
+# Facebook: facebook.com/BoraParaPratica
+# YouTube: youtube.com/BoraParaPratica
+# Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
+# Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
+# Data de criação: 02/10/2025
+# Data de atualização: 07/12/2026
+# Versão: 0.02
+# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
+# Testado e homologado para a versão do Audit v4.1.x
+#
+#========== CONFIGURAÇÃO DO BASELINE DE AUDITORIA DO AUDITD ========== 
+#
+# LEGENDA DAS OPÇÕES DAS LINHAS DE CONFIGURAÇÕES DO AUDITD:
+# -a always,exit => adiciona uma regra na lista exit; registra eventos
+#                   quando a chamada de sistema termina, se corresponder.
+# -F arch=b64    => limita a regra às chamadas de sistema da arquitetura 64 bits.
+# -F path=       => seleciona um arquivo/objeto específico.
+# -F dir=        => seleciona uma árvore de diretórios.
+# -F perm=       => operações: r=leitura, w=escrita, x=execução, a=atributos.
+# -k             => chave textual para localizar eventos com ausearch.
+#
+# SOBRE perm=wa:
+# w = operações de escrita/alteração no objeto monitorado.
+# a = alterações de atributos, por exemplo chmod, chown e alterações de modo.
+# Use somente as permissões necessárias. Acrescentar r ou x pode elevar
+# significativamente o volume de eventos.
+#
+# ----------------------------------------------------------------------
+# 01 - AUDITORIA DOS ARQUIVOS DE CONTAS E GRUPOS LOCAIS
+# ----------------------------------------------------------------------
+# As ferramentas useradd, usermod, userdel, passwd e gpasswd também geram
+# eventos próprios do Audit. Estas regras complementam esses eventos,
+# detectando alterações diretas nos arquivos por editores ou scripts.
+#
+-a always,exit -F arch=b64 -F path=/etc/passwd  -F perm=wa -k passwd_changes
+-a always,exit -F arch=b64 -F path=/etc/group   -F perm=wa -k group_changes
+-a always,exit -F arch=b64 -F path=/etc/shadow  -F perm=wa -k shadow_changes
+-a always,exit -F arch=b64 -F path=/etc/gshadow -F perm=wa -k gshadow_changes
+#
+# Políticas padrão de criação de contas e autenticação local.
+-a always,exit -F arch=b64 -F path=/etc/login.defs -F perm=wa -k login_defs_changes
+#
+# ----------------------------------------------------------------------
+# 02 - AUDITORIA DE SUDO, PAM E POLÍTICAS DE AUTENTICAÇÃO
+# ----------------------------------------------------------------------
+# Alterações nestes arquivos podem conceder privilégios ou modificar
+# controles de autenticação e limites de recursos dos usuários.
+#
+-a always,exit -F arch=b64 -F path=/etc/sudoers -F perm=wa -k sudoers_changes
+-a always,exit -F arch=b64 -F dir=/etc/sudoers.d/ -F perm=wa -k sudoersd_changes
+-a always,exit -F arch=b64 -F path=/etc/security/limits.conf -F perm=wa -k limits_changes
+-a always,exit -F arch=b64 -F dir=/etc/security/limits.d/ -F perm=wa -k limitsd_changes
+-a always,exit -F arch=b64 -F dir=/etc/pam.d/ -F perm=wa -k pamd_changes
+#
+# ----------------------------------------------------------------------
+# 03 - AUDITORIA DO OPENSSH SERVER E CLIENT
+# ----------------------------------------------------------------------
+# Monitorar a configuração principal e os diretórios de configuração
+# complementar. Mudanças podem enfraquecer autenticação, criptografia,
+# controle de acesso, encaminhamento e política de sessões SSH.
+#
+-a always,exit -F arch=b64 -F path=/etc/ssh/sshd_config -F perm=wa -k sshd_config_changes
+-a always,exit -F arch=b64 -F path=/etc/ssh/ssh_config  -F perm=wa -k ssh_config_changes
+-a always,exit -F arch=b64 -F dir=/etc/ssh/sshd_config.d/ -F perm=wa -k sshd_configd_changes
+-a always,exit -F arch=b64 -F dir=/etc/ssh/ssh_config.d/  -F perm=wa -k ssh_configd_changes
+#
+# Chaves de host e demais arquivos sob /etc/ssh não são monitorados por
+# uma regra genérica neste baseline para evitar duplicidade de eventos.
+# Se desejar cobrir todo o diretório, substitua as quatro regras acima
+# por uma única regra dir=/etc/ssh/ com uma chave própria.
+#
+# ----------------------------------------------------------------------
+# 04 - AUDITORIA DOS ARQUIVOS TCP WRAPPERS
+# ----------------------------------------------------------------------
+# Registra alterações nos arquivos tradicionais hosts.allow e hosts.deny.
+# OBSERVAÇÃO: TCP Wrappers é uma tecnologia legada. Não presuma que versões
+# atuais do OpenSSH ou outros serviços consultem esses arquivos. A regra
+# audita alterações nos arquivos, mas não habilita suporte a libwrap.
+#
+-a always,exit -F arch=b64 -F path=/etc/hosts.allow -F perm=wa -k hosts_allow_changes
+-a always,exit -F arch=b64 -F path=/etc/hosts.deny  -F perm=wa -k hosts_deny_changes
+#
+# ----------------------------------------------------------------------
+# 05 - AUDITORIA DA REDE, NETPLAN E RESOLUÇÃO DE NOMES
+# ----------------------------------------------------------------------
+# Alterações podem modificar endereçamento, rotas, DNS, gateways e hostname.
+#
+-a always,exit -F arch=b64 -F dir=/etc/netplan/ -F perm=wa -k netplan_changes
+-a always,exit -F arch=b64 -F path=/etc/hosts -F perm=wa -k hosts_changes
+-a always,exit -F arch=b64 -F path=/etc/hostname -F perm=wa -k hostname_changes
+#
+# /etc/resolv.conf pode ser um link simbólico gerenciado pelo systemd-resolved
+# ou por outro componente. A regra monitora o objeto indicado; valide em seu
+# servidor se a alteração efetiva ocorre no destino do link.
+-a always,exit -F arch=b64 -F path=/etc/resolv.conf -F perm=wa -k resolv_changes
+#
+# ----------------------------------------------------------------------
+# 06 - AUDITORIA DO BOOTLOADER, KERNEL E PARÂMETROS DE REDE
+# ----------------------------------------------------------------------
+# Alterações podem afetar inicialização, parâmetros do kernel e controles
+# de segurança aplicados durante o boot.
+#
+-a always,exit -F arch=b64 -F path=/boot/grub/grub.cfg -F perm=wa -k grub_changes
+-a always,exit -F arch=b64 -F path=/etc/default/grub -F perm=wa -k grub_default_changes
+-a always,exit -F arch=b64 -F path=/etc/sysctl.conf -F perm=wa -k sysctl_changes
+-a always,exit -F arch=b64 -F dir=/etc/sysctl.d/ -F perm=wa -k sysctl_d_changes
+#
+# ----------------------------------------------------------------------
+# 07 - AUDITORIA DE ARQUIVOS ESSENCIAIS E AGENDAMENTO
+# ----------------------------------------------------------------------
+# Alterações em montagem, tarefas agendadas e unidades systemd podem
+# estabelecer persistência ou modificar a inicialização de serviços.
+#
+-a always,exit -F arch=b64 -F path=/etc/fstab -F perm=wa -k fstab_changes
+-a always,exit -F arch=b64 -F path=/etc/crontab -F perm=wa -k crontab_changes
+-a always,exit -F arch=b64 -F dir=/etc/cron.d/ -F perm=wa -k cron_d_changes
+-a always,exit -F arch=b64 -F dir=/etc/cron.hourly/ -F perm=wa -k cron_hourly_changes
+-a always,exit -F arch=b64 -F dir=/etc/cron.daily/ -F perm=wa -k cron_daily_changes
+-a always,exit -F arch=b64 -F dir=/etc/cron.weekly/ -F perm=wa -k cron_weekly_changes
+-a always,exit -F arch=b64 -F dir=/etc/cron.monthly/ -F perm=wa -k cron_monthly_changes
+-a always,exit -F arch=b64 -F dir=/etc/systemd/system/ -F perm=wa -k systemd_changes
+#
+# ----------------------------------------------------------------------
+# 08 - AUDITORIA DOS COMPONENTES DE SEGURANÇA DO SISTEMA
+# ----------------------------------------------------------------------
+# O diretório /etc/audit é especialmente sensível: alterações podem mudar
+# o que será ou não registrado pelo próprio subsistema de auditoria.
+#
+-a always,exit -F arch=b64 -F dir=/etc/audit/ -F perm=wa -k auditd_changes
+-a always,exit -F arch=b64 -F dir=/etc/apparmor.d/ -F perm=wa -k apparmor_changes
+#
+# ----------------------------------------------------------------------
+# 09 - AUDITORIA DO FIREWALL UFW
+# ----------------------------------------------------------------------
+# Monitora regras, perfis e configurações persistentes do UFW.
+# A regra não registra, por si só, cada pacote permitido ou bloqueado.
+# Para eventos de tráfego, consulte também os logs do kernel/UFW.
+#
+-a always,exit -F arch=b64 -F dir=/etc/ufw/ -F perm=wa -k ufw_changes
+#
+# ----------------------------------------------------------------------
+# 10 - AUDITORIA DO FAIL2BAN
+# ----------------------------------------------------------------------
+# Monitora jail.local, jail.d, filtros, actions e demais configurações.
+# A regra registra mudanças de configuração, não cada ban/unban.
+# Para ocorrências de banimento, consulte o journal e os logs do Fail2ban.
+#
+-a always,exit -F arch=b64 -F dir=/etc/fail2ban/ -F perm=wa -k fail2ban_changes
+#
+# ----------------------------------------------------------------------
+# 11 - REGRAS OPCIONAIS DE MAIOR VOLUME
+# ----------------------------------------------------------------------
+#
+# Registrar execução de programas com privilégios elevados por sessões de usuários
+# autenticados. Esta regra pode gerar muitos eventos em servidores com automações,
+# ferramentas de administração ou scripts frequentes. Teste primeiro.
+#
+#-a always,exit -F arch=b64 -S execve,execveat -F euid=0 -F auid!=unset -k privileged_exec
+#
+# Exemplo de cobertura de chamadas de sistema de 32 bits. Use somente se houver 
+# aplicações de 32 bits que precisem ser auditadas. Duplique as regras relevantes 
+# com arch=b32; não é necessário duplicar indiscriminadamente todo o baseline em 
+# ambientes exclusivamente 64 bits.
+#
+#-a always,exit -F arch=b32 -F path=/etc/passwd -F perm=wa -k passwd_changes
+#

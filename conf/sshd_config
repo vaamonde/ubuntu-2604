@@ -6,8 +6,8 @@
 # Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 11/10/2021
-# Data de atualização: 06/12/2026
-# Versão: 0.20
+# Data de atualização: 07/12/2026
+# Versão: 0.21
 # Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64
 # Testado e homologado para a versão do OpenSSH Server v10.x
 #
@@ -78,6 +78,10 @@ AuthorizedKeysFile .ssh/authorized_keys
 # Não permitir que usuários sem senhas se autentiquem remotamente no Servidor de OpenSSH
 PermitEmptyPasswords no
 #
+# A autenticação baseada em host é um método de autenticação que permite que um servidor SSH 
+# confie em outro servidor para autenticar os usuários, recomendado desativar.
+HostbasedAuthentication no
+#
 # Não permitir que os usuários definam opções de ambiente, utilizar os pré-definidos
 PermitUserEnvironment no
 #
@@ -86,7 +90,8 @@ PermitUserEnvironment no
 StrictModes yes
 #
 # Localização das Chaves Privadas do Servidor de OpenSSH (as chaves públicas terminam com 
-# a extensão .pub), recomendado o ED25519
+# a extensão .pub), recomendado o ED25519 no mínimo de 3072 bits, não recomendo 2048 bits
+# utilizar o comando: ssh-keygen -t ed25519 -b 3072 -C "Seu nome de Usuário do SSH"
 HostKey /etc/ssh/ssh_host_rsa_key
 HostKey /etc/ssh/ssh_host_ecdsa_key
 HostKey /etc/ssh/ssh_host_ed25519_key
@@ -99,6 +104,16 @@ Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.
 # Algoritmos de integridade (MAC) permitidos, somente as variantes ETM (Encrypt-then-MAC). 
 # As cifras AEAD (chacha20-poly1305 e GCM) já possuem integridade própria e não utilizam essa opção.
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+#
+# OPCIONAL: tamanho mínimo das chaves RSA aceitas na autenticação (o padrão é 3072). 
+# Cuidado: usuários com chaves RSA menores perdem o acesso, verificar o tamanho com o 
+# comando: ssh-keygen -lf ~/.ssh/id_rsa.pub
+RequiredRSASize 3072
+#
+# OPCIONAL: remover algoritmos de troca de chaves (KEX) menos recomendados da lista padrão
+# (o sinal - remove da lista e mantém os algoritmos híbridos pós-quânticos do OpenSSH 10.x). 
+# Pode impedir a conexão de clientes antigos
+KexAlgorithms -diffie-hellman-group-exchange-sha256,-diffie-hellman-group14-sha256
 #
 # Configuração dos Log's do Servidor de OpenSSH, recomendado utilizar junto com os arquivos
 # de configuração: hosts.allow e hosts.deny. O LogLevel VERBOSE registra a impressão digital 
@@ -116,21 +131,21 @@ PermitRootLogin no
 # espaço, deve existir no servidor. Usuários listados no arquivo /etc/passwd
 AllowUsers SEU_USUÁRIO
 #
-# Grupos que tem permissão de acesso remoto ao Servidor de OpenSSH, separados por espaço, deve
-# existir no servidor (arquivo /etc/group). Cuidado: se utilizar AllowUsers e AllowGroups juntos, 
-# o usuário precisa atender as DUAS condições (estar em AllowUsers e pertencer a um dos grupos 
-# de AllowGroups), senão o acesso é negado. A ordem de avaliação do OpenSSH é: DenyUsers, AllowUsers, 
-# DenyGroups e AllowGroups.
+# Grupos que tem permissão de acesso remoto ao Servidor de OpenSSH, separados por espaço,
+# deve existir no servidor (arquivo /etc/group). Cuidado: se utilizar AllowUsers e AllowGroups
+# juntos, o usuário precisa atender as DUAS condições (estar em AllowUsers e pertencer a 
+# um dos grupos de AllowGroups), senão o acesso é negado. A ordem de avaliação do OpenSSH é:
+# DenyUsers, AllowUsers, DenyGroups e AllowGroups.
 AllowGroups GRUPO_DO_SEU_USUÁRIO
 #
 # Usuários que não tem permissão de acesso remoto ao Servidor de OpenSSH, separados 
 # por espaço, deve existir no servidor. Usuários listados no arquivo /etc/passwd
 DenyUsers root
 #
-# Grupos que não tem permissão de acesso remoto ao Servidor de OpenSSH, separados por espaço, deve
-# existir no servidor (arquivo /etc/group). Basta o usuário pertencer a um dos grupos listados para
-# ser negado, não é necessário bloquear o grupo padrão dele. Como o root já está negado em 
-# PermitRootLogin, DenyUsers e DenyGroups são uma camada adicional (defesa em profundidade).
+# Grupos que não tem permissão de acesso remoto ao Servidor de OpenSSH, separados por espaço,
+# deve existir no servidor (arquivo /etc/group). Basta o usuário pertencer a um dos grupos 
+# listados para ser negado, não é necessário bloquear o grupo padrão dele. Como o root já está
+# negado em PermitRootLogin, DenyUsers e DenyGroups são uma camada adicional (defesa em profundidade).
 DenyGroups root
 #
 # Banner que será apresentado no momento do acesso remoto ao Servidor de OpenSSH, 
@@ -175,12 +190,19 @@ MaxSessions 2
 # por padrão o PerSourcePenalties (penalidade temporária para IPs que falham a autenticação).
 MaxStartups 5:60:10
 #
+# Especifica se o sistema deve enviar mensagens de manutenção de atividade TCP (keepalive)
+# ao outro lado. Desabilitado (no), a detecção de conexão morta é feita pelas opções 
+# ClientAliveInterval e ClientAliveCountMax (criptografadas), as mensagens TCP podem ser 
+# forjadas (spoofing) por um atacante.
+TCPKeepAlive no
+#
 # Não ler os arquivos de configurações ~/.rhosts e ~/.shosts
 IgnoreRhosts yes
 #
-# A autenticação baseada em host é um método de autenticação que permite que um servidor SSH 
-# confie em outro servidor para autenticar os usuários.
-HostbasedAuthentication no
+# OPCIONAL: desabilita TODOS os encaminhamentos (TCP, X11, agente, StreamLocal e túneis), 
+# tem prioridade sobre as demais opções de Forwarding. Não utilizar com o VSCode Remote 
+# SSH ou túneis SSH
+DisableForwarding yes
 #
 # Especifica se o encaminhamento de TCP é permitido. O padrão é yes. Se você utilizar a 
 # extensão do Visual Studio Code VSCode com Remote SSH, será necessário alterar para: yes
@@ -214,12 +236,6 @@ AcceptEnv LANG LC_*
 # para executar mediante solicitação do subsistema.
 Subsystem sftp /usr/lib/openssh/sftp-server
 #
-# Especifica se o sistema deve enviar mensagens de manutenção de atividade TCP (keepalive)
-# ao outro lado. Desabilitado (no), a detecção de conexão morta é feita pelas opções 
-# ClientAliveInterval e ClientAliveCountMax (criptografadas), as mensagens TCP podem ser 
-# forjadas (spoofing) por um atacante.
-TCPKeepAlive no
-#
 # Desativar os mecanismos de autenticação desnecessários para fins de segurança
 KerberosAuthentication no
 GSSAPIAuthentication no
@@ -246,21 +262,6 @@ PermitUserRC no
 # (o padrão é none), reduz ataques de força bruta e de negação de serviço (DoS)
 # vindos de um único IP
 PerSourceMaxStartups 4
-#
-# OPCIONAL: tamanho mínimo das chaves RSA aceitas na autenticação (o padrão é 1024). 
-# Cuidado: usuários com chaves RSA menores perdem o acesso, verificar o tamanho com o 
-# comando: ssh-keygen -lf ~/.ssh/id_rsa.pub
-#RequiredRSASize 2048
-#
-# OPCIONAL: desabilita TODOS os encaminhamentos (TCP, X11, agente, StreamLocal e túneis), 
-# tem prioridade sobre as demais opções de Forwarding. Não utilizar com o VSCode Remote 
-# SSH ou túneis SSH
-#DisableForwarding yes
-#
-# OPCIONAL: remover algoritmos de troca de chaves (KEX) menos recomendados da lista padrão
-# (o sinal - remove da lista e mantém os algoritmos híbridos pós-quânticos do OpenSSH 10.x). 
-# Pode impedir a conexão de clientes antigos
-#KexAlgorithms -diffie-hellman-group-exchange-sha256,-diffie-hellman-group14-sha256
 #
 # Bloco Match: regra de autenticação por origem (ALTERAR PARA O SEU CENÁRIO). Com o 
 # AuthenticationMethods global (chave pública + senha/TOTP), a sub-rede interna pode 
