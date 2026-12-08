@@ -7,12 +7,21 @@
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 11/10/2021
 # Data de atualização: 07/12/2026
-# Versão: 0.21
+# Versão: 0.22
 # Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64
-# Testado e homologado para a versão do OpenSSH Server v10.x
+# Testado e homologado para a versão do OpenSSH Server v10.2p1 e OpenSSL v3.5.x
 #
-# Incluindo o diretório de configuração personalizada do OpenSSH Server
+# OBSERVAÇÃO IMPORTANTE: o OpenSSH utiliza o PRIMEIRO valor lido de cada opção, por isso o
+# Include fica no início (arquivos do sshd_config.d prevalecem) e o bloco Match no final.
+# Validar sempre antes de reiniciar o serviço com o comando: sudo sshd -t
+#
+#========================== BLOCO 01: INCLUSÃO DE CONFIGURAÇÕES ==========================
+#
+# Incluindo o diretório de configuração personalizada do OpenSSH Server, as opções dos arquivos
+# do diretório sshd_config.d prevalecem sobre as deste arquivo (atenção ao 50-cloud-init.conf)
 Include /etc/ssh/sshd_config.d/*.conf
+#
+#=========================== BLOCO 02: REDE E PORTA DE CONEXÃO ===========================
 #
 # Porta de conexão do Servidor de OpenSSH, mudar o número da porta reduz o ruído 
 # das varreduras automáticas, mas não substitui as demais proteções. Caso você 
@@ -21,7 +30,9 @@ Include /etc/ssh/sshd_config.d/*.conf
 Port 22
 #
 # Endereços IPv4 e IPv6 do Servidor de OpenSSH que estão liberados para permitir 
-# conexões remotas via protocolo SSH
+# conexões remotas via protocolo SSH (Alterar o valor dos endereços da sua rede, se 
+# você não utiliza o IPv6 remover a linha do endereço IPv6). Verificar depois com o
+# comando: sudo ss -tlnp | grep sshd
 ListenAddress ENDEREÇO_IPV4_SERVIDOR
 ListenAddress ENDEREÇO_IPV6_SERVIDOR
 #
@@ -29,24 +40,78 @@ ListenAddress ENDEREÇO_IPV6_SERVIDOR
 # válidos são: any (IPv4 e IPv6), inet (somente IPv4), inet6 (somente IPv6)
 AddressFamily any
 #
+#====================== BLOCO 03: CRIPTOGRAFIA E CHAVES DO SERVIDOR ======================
+#
+# Localização das Chaves Privadas do Servidor de OpenSSH (as chaves públicas terminam com 
+# a extensão .pub), geradas na instalação do pacote (comando: sudo ssh-keygen -A). Recomendado 
+# utilizar o ED25519 (tamanho fixo de 256 bits) e o RSA com no mínimo 3072 bits
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+#
+# OPCIONAL: algoritmos das chaves do servidor apresentadas aos clientes, removendo o ECDSA (curvas NIST).
+# Se utilizar, comentar também a linha do HostKey ECDSA. Clientes que só conhecem a chave ECDSA do 
+# servidor receberão o aviso de nova chave
+#HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+#
+# Algoritmos de criptografia permitidos para proteger os dados da conexão SSH, em ordem de 
+# preferência: chacha20 e AES-GCM (modernos) e AES-CTR (compatibilidade com clientes antigos,
+# remover se você não precisar).
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+#
+# Algoritmos de integridade (MAC) permitidos, somente as variantes ETM (Encrypt-then-MAC). 
+# As cifras AEAD (chacha20-poly1305 e GCM) já possuem integridade própria e não utilizam essa opção.
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+#
+# Algoritmos de troca de chaves (KEX). No OpenSSH 10.x o padrão já utiliza algoritmos híbridos pós-quânticos
+# (mlkem768x25519-sha256 e sntrup761x25519-sha512) e NÃO inclui mais o Diffie-Hellman clássico. O sinal - remove 
+# da lista padrão as curvas NIST (ecdh-sha2-nistp*), sobrando os híbridos e o curve25519. Pode impedir a conexão
+# de clientes antigos. Para confirmar no cliente utilizar o comando: ssh -v usuário@ip | grep "kex: algorithm"
+KexAlgorithms -ecdh-sha2-nistp256,-ecdh-sha2-nistp384,-ecdh-sha2-nistp521
+#
+# Troca (rekey) das chaves de sessão a cada 1 GB de dados OU a cada 1 hora de conexão (o padrão é somente 
+# por volume de dados, entre 1 GB e 4 GB, dependendo da cifra)
+RekeyLimit 1G 1h
+#
+#================== BLOCO 04: MÉTODOS DE AUTENTICAÇÃO E CHAVES PÚBLICAS ==================
+#
 # Métodos de Autenticação do OpenSSH. Por padrão o servidor aceita chave pública 
 # (PubkeyAuthentication) OU senha (PasswordAuthentication), basta um dos dois. A 
 # opção AuthenticationMethods exige a COMBINAÇÃO dos métodos: chave pública + senha
 # (mais seguro). Com o 2FA a senha é validada pelo método keyboard-interactive 
-# (PAM: senha + código TOTP), veja as opções abaixo e o bloco Match no final do arquivo.
+# (PAM: senha + código TOTP), veja as opções dos próximos blocos e o bloco Match no final do arquivo.
 # AuthenticationMethods publickey,password
 # AuthenticationMethods publickey,keyboard-interactive
 #
-# Autenticação utilizando chaves públicas geradas no cliente com o comando: ssh-keygen 
+# Autenticação utilizando chaves públicas geradas no cliente com o comando: ssh-keygen -t ed25519 -a 100 
+# -C "Seu nome de Usuário do SSH" (a opção -b não altera o tamanho do ED25519, no RSA utilizar: -b 4096) 
 # e exportada para o servidor com o comando: ssh-copy-id, chaves localizadas no diretório: 
 # /home/nome_usuário/.ssh/authorized_keys. Essa opção pode ser utilizada em conjunto 
 # com a opção: AuthenticationMethods para verificar a chave pública.
 PubkeyAuthentication yes
 #
+# Localização do arquivo de chaves públicas autorizadas de cada usuário (relativo ao 
+# diretório home), as chaves devem ser exportadas para o Servidor de OpenSSH utilizando
+# o comando: ssh-copy-id
+AuthorizedKeysFile .ssh/authorized_keys
+#
+# Tamanho mínimo das chaves RSA dos USUÁRIOS aceitas na autenticação (o padrão é 1024 bits). Cuidado: 
+# usuários com chaves RSA menores perdem o acesso, verificar o tamanho com o comando: 
+# ssh-keygen -lf ~/.ssh/id_rsa.pub. Não se aplica as chaves do servidor (HostKey)
+RequiredRSASize 3072
+#
+# OPCIONAL: algoritmos de chaves públicas aceitos dos usuários (ED25519, ED25519 com chave de segurança 
+# FIDO2 e RSA com SHA-2), removendo o ECDSA. Usuários com chave ECDSA perdem o acesso
+#PubkeyAcceptedAlgorithms ssh-ed25519,sk-ssh-ed25519@openssh.com,rsa-sha2-512,rsa-sha2-256
+#
+#============================ BLOCO 05: SENHAS, PAM E 2FA-TOTP ===========================
+#
 # Especifica se a autenticação por senha é permitida. O padrão é yes. O mais seguro é 
 # utilizar somente chaves públicas (no), em conjunto com o 2FA a senha passa a ser 
 # validada pelo PAM (veja a opção: KbdInteractiveAuthentication). Se utilizar o recurso
-# do 2FA + PAM desabilitar esse recurso, mudar de: yes para: no
+# do 2FA + PAM desabilitar esse recurso, mudar de: yes para: no. Atenção: com o 
+# AuthenticationMethods publickey,keyboard-interactive essa opção não é utilizada, mas se o 
+# AuthenticationMethods estiver comentado o login somente com senha continua liberado
 PasswordAuthentication yes
 #
 # Controla o suporte para o esquema de autenticação "keyboard-interactive" definido 
@@ -70,72 +135,47 @@ KbdInteractiveAuthentication no
 # para o serviço do 2FA do Google que é configurado no arquivo do PAM
 UsePAM yes
 #
-# Localização do arquivo de chaves públicas autorizadas de cada usuário (relativo ao 
-# diretório home), as chaves devem ser exportadas para o Servidor de OpenSSH utilizando
-# o comando: ssh-copy-id
-AuthorizedKeysFile .ssh/authorized_keys
-#
 # Não permitir que usuários sem senhas se autentiquem remotamente no Servidor de OpenSSH
 PermitEmptyPasswords no
+#
+#=============== BLOCO 06: REFORÇO (HARDENING) DA AUTENTICAÇÃO E DO USUÁRIO ==============
+#
+# Desativar os mecanismos de autenticação desnecessários para fins de segurança
+KerberosAuthentication no
+GSSAPIAuthentication no
 #
 # A autenticação baseada em host é um método de autenticação que permite que um servidor SSH 
 # confie em outro servidor para autenticar os usuários, recomendado desativar.
 HostbasedAuthentication no
 #
-# Não permitir que os usuários definam opções de ambiente, utilizar os pré-definidos
-PermitUserEnvironment no
+# Não ler os arquivos de configurações ~/.rhosts e ~/.shosts
+IgnoreRhosts yes
 #
 # Evitar o uso de diretórios residenciais inseguros e permissões de arquivos de chaves 
 # não confiáveis
 StrictModes yes
 #
-# Localização das Chaves Privadas do Servidor de OpenSSH (as chaves públicas terminam com 
-# a extensão .pub), recomendado o ED25519 no mínimo de 3072 bits, não recomendo 2048 bits
-# utilizar o comando: ssh-keygen -t ed25519 -b 3072 -C "Seu nome de Usuário do SSH"
-HostKey /etc/ssh/ssh_host_rsa_key
-HostKey /etc/ssh/ssh_host_ecdsa_key
-HostKey /etc/ssh/ssh_host_ed25519_key
+# Não permitir que os usuários definam opções de ambiente, utilizar os pré-definidos
+PermitUserEnvironment no
 #
-# Algoritmos de criptografia permitidos para proteger os dados da conexão SSH, em ordem de 
-# preferência: chacha20 e AES-GCM (modernos) e AES-CTR (compatibilidade com clientes antigos,
-# remover se você não precisar).
-Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
+# Não permitir a execução do arquivo ~/.ssh/rc do usuário no momento do login (o padrão é yes)
+PermitUserRC no
 #
-# Algoritmos de integridade (MAC) permitidos, somente as variantes ETM (Encrypt-then-MAC). 
-# As cifras AEAD (chacha20-poly1305 e GCM) já possuem integridade própria e não utilizam essa opção.
-MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
-#
-# OPCIONAL: tamanho mínimo das chaves RSA aceitas na autenticação (o padrão é 3072). 
-# Cuidado: usuários com chaves RSA menores perdem o acesso, verificar o tamanho com o 
-# comando: ssh-keygen -lf ~/.ssh/id_rsa.pub
-RequiredRSASize 3072
-#
-# OPCIONAL: remover algoritmos de troca de chaves (KEX) menos recomendados da lista padrão
-# (o sinal - remove da lista e mantém os algoritmos híbridos pós-quânticos do OpenSSH 10.x). 
-# Pode impedir a conexão de clientes antigos
-KexAlgorithms -diffie-hellman-group-exchange-sha256,-diffie-hellman-group14-sha256
-#
-# Configuração dos Log's do Servidor de OpenSSH, recomendado utilizar junto com os arquivos
-# de configuração: hosts.allow e hosts.deny. O LogLevel VERBOSE registra a impressão digital 
-# (fingerprint) da chave utilizada na autenticação e é o nível monitorado pelo Fail2Ban 
-# (jail sshd, via journal do systemd). Log's de autenticação do OpenSSH utilizar o comando: 
-# sudo journalctl -u ssh | grep -i sshd (ou /var/log/auth.log se o rsyslog estiver instalado)
-# Log's de serviço do OpenSSH utilizar o comando: sudo journalctl -xeu ssh
-SyslogFacility AUTH
-LogLevel VERBOSE
+#=================== BLOCO 07: CONTROLE DE ACESSO DE USUÁRIOS E GRUPOS ===================
 #
 # Negar o acesso remoto ao Servidor de OpenSSH para o usuário ROOT
 PermitRootLogin no
 #
 # Usuários que tem permissão de acesso remoto ao Servidor de OpenSSH, separados por 
-# espaço, deve existir no servidor. Usuários listados no arquivo /etc/passwd
+# espaço, deve existir no servidor. Usuários listados no arquivo /etc/passwd. Exemplo
+# limitando por origem (formato usuário@rede): AllowUsers SEU_USUÁRIO@172.16.1.0/24
 AllowUsers SEU_USUÁRIO
 #
 # Grupos que tem permissão de acesso remoto ao Servidor de OpenSSH, separados por espaço,
 # deve existir no servidor (arquivo /etc/group). Cuidado: se utilizar AllowUsers e AllowGroups
 # juntos, o usuário precisa atender as DUAS condições (estar em AllowUsers e pertencer a 
-# um dos grupos de AllowGroups), senão o acesso é negado. A ordem de avaliação do OpenSSH é:
-# DenyUsers, AllowUsers, DenyGroups e AllowGroups.
+# um dos grupos de AllowGroups, principal ou secundário), senão o acesso é negado. A ordem de 
+# avaliação do OpenSSH é: DenyUsers, AllowUsers, DenyGroups e AllowGroups.
 AllowGroups GRUPO_DO_SEU_USUÁRIO
 #
 # Usuários que não tem permissão de acesso remoto ao Servidor de OpenSSH, separados 
@@ -148,14 +188,34 @@ DenyUsers root
 # negado em PermitRootLogin, DenyUsers e DenyGroups são uma camada adicional (defesa em profundidade).
 DenyGroups root
 #
-# Banner que será apresentado no momento do acesso remoto ao Servidor de OpenSSH, 
-# não é recomendado utilizar acentuação
-Banner /etc/issue.net
+#=============== BLOCO 08: PROTEÇÃO CONTRA FORÇA BRUTA E LIMITES DE CONEXÃO ==============
 #
 # Tempo máximo para o usuário concluir a autenticação (senha, chave e código 2FA), após esse tempo
 # o servidor encerra a conexão. Não é o tempo de inatividade da sessão. Com o 2FA não reduzir demais
 # o valor (recomendado entre: 30 e 60 segundos).
 LoginGraceTime 60
+#
+# Número máximo de tentativas de autenticação permitidas por conexão. Cada chave pública 
+# oferecida pelo cliente também conta como tentativa (no cliente utilize a opção IdentitiesOnly). 
+# O Fail2Ban (maxretry) bane o IP pelas falhas de senha do log.
+MaxAuthTries 4
+#
+# Controle de conexões simultâneas ainda não autenticadas (formato início:taxa:máximo). A partir
+# de 5 conexões não autenticadas o sshd passa a recusar 60% das novas, e com 10 recusa todas. 
+# Veja também a opção PerSourceMaxStartups (limite por IP) abaixo, o OpenSSH 10.x também aplica 
+# por padrão o PerSourcePenalties (penalidade temporária para IPs que falham a autenticação).
+MaxStartups 5:60:10
+#
+# Limite de conexões simultâneas não autenticadas por endereço IP de origem 
+# (o padrão é none), reduz ataques de força bruta e de negação de serviço (DoS)
+# vindos de um único IP
+PerSourceMaxStartups 4
+#
+# OPCIONAL: endereços isentos das penalidades do PerSourcePenalties (aceita CIDR), utilizar para a rede 
+# de administração, assim como o ignoreip do Fail2Ban. Opção do OpenSSH 9.8 ou superior, validar com sshd -t
+#PerSourcePenaltyExemptList 172.16.1.0/24
+#
+#================== BLOCO 09: SESSÕES E TEMPOS DE INATIVIDADE (TIMEOUT) ==================
 #
 # Detecção de clientes sem resposta (conexão morta): o servidor envia uma mensagem de 
 # verificação após 300 segundos sem tráfego, e se o cliente não responder a 2 verificações 
@@ -163,6 +223,12 @@ LoginGraceTime 60
 # desconecta usuários parados, para isso utilize a opção ChannelTimeout abaixo)
 ClientAliveInterval 300
 ClientAliveCountMax 2
+#
+# Especifica se o sistema deve enviar mensagens de manutenção de atividade TCP (keepalive)
+# ao outro lado. Desabilitado (no), a detecção de conexão morta é feita pelas opções 
+# ClientAliveInterval e ClientAliveCountMax (criptografadas), as mensagens TCP podem ser 
+# forjadas (spoofing) por um atacante.
+TCPKeepAlive no
 #
 # Desconectar (logoff) a sessão do usuário após 5 minutos sem tráfego no canal (shell, 
 # comando ou sftp), parecido com o exec-timeout do Cisco IOS. Encerra a sessão até com 
@@ -175,38 +241,24 @@ ChannelTimeout session:*=5m
 # sem sessão ativa)
 UnusedConnectionTimeout 5m
 #
-# Número máximo de tentativas de autenticação permitidas por conexão. Cada chave pública 
-# oferecida pelo cliente também conta como tentativa (no cliente utilize a opção IdentitiesOnly). 
-# O Fail2Ban (maxretry) bane o IP pelas falhas de senha do log.
-MaxAuthTries 4
-#
 # Número máximo de sessões (shell, exec, sftp) abertas por conexão de rede, não é o número de 
 # usuários. Com ControlMaster aumentar
 MaxSessions 2
 #
-# Controle de conexões simultâneas ainda não autenticadas (formato início:taxa:máximo). A partir
-# de 5 conexões não autenticadas o sshd passa a recusar 60% das novas, e com 10 recusa todas. 
-# Veja também a opção PerSourceMaxStartups (limite por IP) abaixo, o OpenSSH 10.x também aplica 
-# por padrão o PerSourcePenalties (penalidade temporária para IPs que falham a autenticação).
-MaxStartups 5:60:10
+#==================== BLOCO 10: ENCAMINHAMENTOS (FORWARDING) E TÚNEIS ====================
 #
-# Especifica se o sistema deve enviar mensagens de manutenção de atividade TCP (keepalive)
-# ao outro lado. Desabilitado (no), a detecção de conexão morta é feita pelas opções 
-# ClientAliveInterval e ClientAliveCountMax (criptografadas), as mensagens TCP podem ser 
-# forjadas (spoofing) por um atacante.
-TCPKeepAlive no
-#
-# Não ler os arquivos de configurações ~/.rhosts e ~/.shosts
-IgnoreRhosts yes
-#
-# OPCIONAL: desabilita TODOS os encaminhamentos (TCP, X11, agente, StreamLocal e túneis), 
-# tem prioridade sobre as demais opções de Forwarding. Não utilizar com o VSCode Remote 
-# SSH ou túneis SSH
+# Desabilita TODOS os encaminhamentos (TCP, X11, agente, StreamLocal e túneis), tem prioridade sobre as demais 
+# opções de Forwarding abaixo, que ficam apenas por documentação e defesa em profundidade. Não utilizar com o 
+# VSCode Remote SSH ou túneis SSH (para utilizar mudar de: yes para: no e alterar as opções abaixo)
 DisableForwarding yes
 #
 # Especifica se o encaminhamento de TCP é permitido. O padrão é yes. Se você utilizar a 
 # extensão do Visual Studio Code VSCode com Remote SSH, será necessário alterar para: yes
 AllowTcpForwarding no
+#
+# Desabilitar o encaminhamento de sockets Unix (StreamLocal), a opção AllowTcpForwarding no
+# NÃO bloqueia esse tipo de encaminhamento (o padrão é yes)
+AllowStreamLocalForwarding no
 #
 # O encaminhamento do agente SSH pode ser usado para simplificar a implantação em um servidor. 
 # Isso permite que você use suas chaves SSH locais em vez de deixar as chaves no seu servidor.
@@ -219,6 +271,28 @@ X11Forwarding no
 # Primeiro número de exibição disponível para o encaminhamento X11 do sshd (o padrão é 10). 
 # Só tem efeito se o X11Forwarding estiver habilitado, mantido apenas por documentação.
 X11DisplayOffset 10
+#
+# Não permitir a criação de túneis de rede (interfaces tun/tap) via Servidor de
+# OpenSSH (o padrão já é no)
+PermitTunnel no
+#
+#=============================== BLOCO 11: LOGS E AUDITORIA ==============================
+#
+# Configuração dos Log's do Servidor de OpenSSH, recomendado utilizar junto com os arquivos
+# de configuração: hosts.allow e hosts.deny. O LogLevel VERBOSE registra a impressão digital 
+# (fingerprint) da chave utilizada na autenticação e é o nível monitorado pelo Fail2Ban 
+# (jail sshd, via journal do systemd). Log's de autenticação do OpenSSH utilizar o comando: 
+# sudo journalctl -u ssh | grep -i sshd (ou /var/log/auth.log se o rsyslog estiver instalado)
+# Log's de serviço do OpenSSH utilizar o comando: sudo journalctl -xeu ssh. No OpenSSH 10.x as 
+# mensagens podem vir dos processos: sshd, sshd-session e sshd-auth
+SyslogFacility AUTH
+LogLevel VERBOSE
+#
+#=================== BLOCO 12: AMBIENTE DA SESSÃO, BANNER E DESEMPENHO ===================
+#
+# Banner que será apresentado no momento do acesso remoto ao Servidor de OpenSSH, 
+# não é recomendado utilizar acentuação
+Banner /etc/issue.net
 #
 # Imprimir na tela a mensagem de boas vindas do dia (no Ubuntu a mensagem do dia é exibida 
 # pelo PAM, módulo pam_motd, por isso: no)
@@ -233,12 +307,9 @@ AcceptEnv LANG LC_*
 #
 # Configura um subsistema externo (por exemplo, daemon de transferência de arquivo). 
 # Os argumentos devem ser um nome de subsistema e um comando (com argumentos opcionais) 
-# para executar mediante solicitação do subsistema.
+# para executar mediante solicitação do subsistema. Para registrar nos logs as operações 
+# de arquivos do SFTP (auditoria) acrescentar a opção: -l INFO no final da linha
 Subsystem sftp /usr/lib/openssh/sftp-server
-#
-# Desativar os mecanismos de autenticação desnecessários para fins de segurança
-KerberosAuthentication no
-GSSAPIAuthentication no
 #
 # Controla a compactação dos dados durante a comunicação SSH. Isso pode reduzir o 
 # consumo de banda, mas exige processamento adicional.
@@ -247,27 +318,13 @@ Compression no
 # Não procure o nome do host remoto utilizando o serviço do DNS
 UseDNS no
 #
-# Desabilitar o encaminhamento de sockets Unix (StreamLocal), a opção AllowTcpForwarding no
-# NÃO bloqueia esse tipo de encaminhamento (o padrão é yes)
-AllowStreamLocalForwarding no
-#
-# Não permitir a criação de túneis de rede (interfaces tun/tap) via Servidor de
-# OpenSSH (o padrão já é no)
-PermitTunnel no
-#
-# Não permitir a execução do arquivo ~/.ssh/rc do usuário no momento do login (o padrão é yes)
-PermitUserRC no
-#
-# Limite de conexões simultâneas não autenticadas por endereço IP de origem 
-# (o padrão é none), reduz ataques de força bruta e de negação de serviço (DoS)
-# vindos de um único IP
-PerSourceMaxStartups 4
+#============ BLOCO 13: REGRAS POR ORIGEM (MATCH) - SEMPRE NO FINAL DO ARQUIVO ===========
 #
 # Bloco Match: regra de autenticação por origem (ALTERAR PARA O SEU CENÁRIO). Com o 
 # AuthenticationMethods global (chave pública + senha/TOTP), a sub-rede interna pode 
 # utilizar: chave pública + senha + TOTP OU somente senha + TOTP (keyboard-interactive);
 # as demais redes exigem sempre: chave pública + senha + TOTP. Para mais redes separar 
-# por vírgula: 172.16.1.0/24,SEU_PREFIXO_IPV6/64. OBSERVAÇÃO IMPORTANTE: o Match deve 
+# por vírgula: SUBREDE_IPV4/CIDR,SEU_PREFIXO_IPV6/64. OBSERVAÇÃO IMPORTANTE: o Match deve 
 # ficar SEMPRE no final do arquivo (tudo abaixo dele pertence ao Match)
-#Match Address 172.16.1.0/24
+#Match Address SUBREDE_IPV4/CIDR,SEU_PREFIXO_IPV6/64
 #    AuthenticationMethods publickey,keyboard-interactive keyboard-interactive

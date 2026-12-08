@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `29/09/2026`<br>
-**Data de atualização:** `06/12/2026`<br>
-**Versão:** `0.03`<br>
+**Data de atualização:** `07/12/2026`<br>
+**Versão:** `0.04`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -162,17 +162,17 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#alterar as variáveies ListenAddress nas linhas: 25 até 26
+#alterar as variáveies ListenAddress nas linhas: 36 até 37
 #ListenAddress 172.16.1.xxx para: SEU_ENDEREÇO_IPV4_DO_UBUNTU
 #OBSERVAÇÃO: ALTERAR O ENDEREÇO IPv4 CONFORME A SUA NECESSIDADE
 ListenAddress SEU_ENDEREÇO_IPV4_DO_UBUNTU
 ListenAddress SEU_ENDEREÇO_IPV6_DO_UBUNTU
 
-#alterar a variável AllowUsers na linha: 117
+#alterar a variável AllowUsers na linha: 172
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO
 
-#alterar a variável AllowGroups na linha: 124
+#alterar a variável AllowGroups na linha: 179
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO
 ```
@@ -437,11 +437,11 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#adicionando o usuário Admin na variável AllowUsers na linha: 117
+#adicionando o usuário Admin na variável AllowUsers na linha: 172
 #OBSERVAÇÃO: ALTERAR O USUÁRIO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowUsers SEU_USUÁRIO admin
 
-#adicionando o grupo Admin na variável AllowGroups na linha: 124
+#adicionando o grupo Admin na variável AllowGroups na linha: 179
 #OBSERVAÇÃO: ALTERAR O GRUPO DE ACESSO CONFORME A SUA NECESSIDADE
 AllowGroups SEU_GRUPO_DO_USUÁRIO admin
 ```

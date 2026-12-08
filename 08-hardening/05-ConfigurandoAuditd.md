@@ -33,6 +33,20 @@ Ciclo de Lançamento do Ubuntu Server: https://ubuntu.com/about/release-cycle<br
 Ubuntu Advantage for Infrastructure: https://ubuntu.com/advantage<br>
 
 **Conteúdo estudado nessa configuração:**<br>
+[#00_ Principais arquivos de configuração desse procedimento no Ubuntu Server](#00_-principais-arquivos-de-configuração-desse-procedimento-no-ubuntu-server)<br>
+[#01_ Instalando o Auditd no Ubuntu Server](#01_-instalando-o-auditd-no-ubuntu-server)<br>
+[#02_ Habilitando o Serviço do Auditd no Ubuntu Server](#02_-habilitando-o-serviço-do-auditd-no-ubuntu-server)<br>
+[#03_ Verificando o Serviço do Auditd no Ubuntu Server](#03_-verificando-o-serviço-do-auditd-no-ubuntu-server)<br>
+[#04_ Verificando a Versão do Auditd no Ubuntu Server](#04_-verificando-a-versão-do-auditd-no-ubuntu-server)<br>
+[#05_ Atualizando os arquivos de configuração do Auditd no Ubuntu Server](#05_-atualizando-os-arquivos-de-configuração-do-auditd-no-ubuntu-server)<br>
+[#06_ Editando os arquivos de configuração do serviço e regras do Auditd no Ubuntu Server](#06_-editando-os-arquivos-de-configuração-do-serviço-e-regras-do-auditd-no-ubuntu-server)<br>
+[#07_ Reiniciando o serviço e aplicando as regras de auditoria do Auditd no Ubuntu Server](#07_-reiniciando-o-serviço-e-aplicando-as-regras-de-auditoria-do-auditd-no-ubuntu-server)<br>
+[#08_ Consultando o arquivo de Log de Auditoria do Auditd no Ubuntu Server](#08_-consultando-o-arquivo-de-log-de-auditoria-do-auditd-no-ubuntu-server)<br>
+[#09_ Gerando os relatórios do arquivo de Log de Auditoria do Auditd no Ubuntu Server](#09_-gerando-os-relatórios-do-arquivo-de-log-de-auditoria-do-auditd-no-ubuntu-server)<br>
+[#10_ Testando as regras de Auditoria do Auditd no Ubuntu Server](#10_-testando-as-regras-de-auditoria-do-auditd-no-ubuntu-server)<br>
+[#11_ Entendo a saída do Log de Auditoria do Auditd no Ubuntu Server](#11_-entendo-a-saída-do-log-de-auditoria-do-auditd-no-ubuntu-server)<br>
+--
+
 | **🔐 Tecnologia** | **📖 O que é?** | **🎯 Para que serve?** |
 | :---------------- | :-------------- | :--------------------- |
 | **AuditD** | Serviço de auditoria do Linux responsável por registrar eventos do sistema operacional. | Monitorar atividades, registrar eventos de segurança e permitir rastrear ações realizadas no servidor. |

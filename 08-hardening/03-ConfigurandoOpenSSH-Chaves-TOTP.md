@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `21/11/2026`<br>
-**Data de atualização:** `26/11/2026`<br>
-**Versão:** `0.02`<br>
+**Data de atualização:** `07/12/2026`<br>
+**Versão:** `0.03`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -147,15 +147,15 @@ ESC SHIFT :set number <Enter>
 INSERT
 ```
 ```bash
-#descomentar a variável AuthenticationMethods na linha: 38
+#descomentar a variável AuthenticationMethods na linha: 84
 AuthenticationMethods publickey,keyboard-interactive
 
-#alterar o valor da variável KbdInteractiveAuthentication na linha: 56
+#alterar o valor da variável KbdInteractiveAuthentication na linha: 121
 #alterar de: KbdInteractiveAuthentication no para: KbdInteractiveAuthentication yes
 KbdInteractiveAuthentication yes
 
-#descomentar a variável Match Address na linha: 271
-Match Adddress 172.16.1.0/24
+#descomentar a variável Match Address na linha: 329 até 330
+Match SUBREDE_IPV4/CIDR,SEU_PREFIXO_IPV6/64
   AuthenticationMethods publickey,keyboard-interactive keyboard-interactive
 ```
 ```bash
@@ -215,7 +215,7 @@ sudo journalctl -xeu ssh
 google-authenticator -t -d -f -r 3 -R 30 -w 3
 ```
 ```bash
-#parear um novo serviço utilizando o software Autenticador 2FA no Android
+#parear um novo serviço utilizando o software Autenticador 2FAS Auth no Android
 #OBSERVAÇÃO: LER O CÓDIGO QR-CODE GERADO NA TELA E ADICIONAR UM NOME SERVER 2FA
 Your new secret key is: SUA_SECRET_GERADA_AUTOMATICAMENTE
 Enter code from app (-1 to skip): SEU_CÓDIGO_GERADO_NO_2FA
