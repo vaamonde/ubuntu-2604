@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VirtualBox: Modos de Placa de Rede, explicados com animação</title>
+<meta name="description" content="Guia interativo e animado dos modos de rede do VirtualBox: NAT, Bridge, Rede Interna, Host-Only, Driver Genérico, Rede NAT, Rede Cloud e Não conectado.">
+<style>
+:root{
+  --bg:#17101c; --panel:#241730; --panel2:#2e1d3b; --line:#43305a;
+  --text:#f5eff9; --muted:#b9a8c9; --orange:#e95420;
+  --ok:#4ade80; --no:#f87171; --maybe:#fbbf24; --link:#6d5a82;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--text);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  background:radial-gradient(1100px 560px at 15% -10%,#43205a 0%,transparent 60%),var(--bg);
+}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+header h1{margin:0 0 4px;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.2}
+header h1 span{color:var(--orange)}
+header p{margin:0;color:var(--muted);max-width:820px}
+h2{margin:0 0 8px;font-size:1.25rem}
+h3{margin:14px 0 4px;font-size:.98rem}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:#150c1b;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.86em}
+
+/* ---------- abas ---------- */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:20px 0 16px}
+.tab{
+  display:flex;gap:10px;align-items:center;text-align:left;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  border-radius:14px;padding:10px 12px;font:inherit;line-height:1.25;transition:.15s;
+}
+.tab:hover{transform:translateY(-2px);border-color:var(--orange)}
+.tab:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible+span{outline:3px solid #ffb089;outline-offset:2px}
+.tab .ic{font-size:24px}
+.tab b{display:block;font-size:.93rem}
+.tab small{display:block;color:var(--muted);font-size:.76rem}
+.tab[aria-selected=true]{background:linear-gradient(135deg,#e95420,#a8340d);border-color:#ffa07c}
+.tab[aria-selected=true] small{color:#ffe6dc}
+
+/* ---------- layout principal ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+button.btn{
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);cursor:pointer;
+  border-radius:10px;padding:7px 12px;font:inherit;font-size:.9rem;transition:.15s;
+}
+button.btn:hover{border-color:var(--orange)}
+button.btn.primary{background:var(--orange);border-color:#ff9a73}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.controls input[type=range]{accent-color:var(--orange);width:110px}
+.controls .switch{display:none;gap:8px;align-items:center;margin-left:auto;background:#3a2410;border:1px solid #8a4a1d;padding:5px 10px;border-radius:10px;color:#ffd9bd !important}
+.controls .switch.show{display:flex}
+.switch input{accent-color:var(--orange);width:17px;height:17px}
+.narr{margin-top:10px;min-height:2.6em;background:#150c1b;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:.92rem;color:#e8dcf2}
+
+/* ---------- svg ---------- */
+svg{width:100%;height:auto;display:block;border-radius:12px;background:rgba(10,5,14,.45)}
+.hostbox{fill:rgba(119,41,83,.16);stroke:#8a4a75;stroke-width:2;stroke-dasharray:8 6}
+.zone{fill:#c9a5bd;font-size:13px;font-weight:700;letter-spacing:.03em}
+.zone.r{fill:#8fb4e6}
+.edge{stroke:var(--link);stroke-width:3;stroke-linecap:round;fill:none}
+.edge.dash{stroke-dasharray:7 7}
+.edge.cut{stroke:#f87171;stroke-dasharray:3 10;opacity:.75}
+.edge.hot{stroke:#ffb089;stroke-width:5;filter:url(#glow)}
+.node rect{stroke-width:2}
+.node.vm rect{fill:#4a2411;stroke:#e95420}
+.node.net rect{fill:#0f3b3a;stroke:#2dd4bf}
+.node.host rect{fill:#3a1b4d;stroke:#b57bd6}
+.node.ext rect{fill:#13263f;stroke:#60a5fa}
+.node text{text-anchor:middle;fill:#fff}
+.node .ic{font-size:22px}
+.node .lb{font-size:13px;font-weight:700}
+.node .sb{font-size:10.5px;fill:#d3c4e0}
+.node.pulse rect{animation:pulse .5s}
+@keyframes pulse{50%{stroke-width:6;filter:brightness(1.6)}}
+.elbl rect{fill:#17101c;stroke:#5a456f}
+.elbl text{font-size:10.5px;fill:#eadff4;text-anchor:middle}
+.pf rect{fill:#e95420}
+.pf text{fill:#fff;font-size:10.5px;font-weight:700;text-anchor:middle}
+.pkt{filter:drop-shadow(0 0 6px rgba(255,170,120,.95))}
+.pkt.drop{animation:drop .7s forwards}
+@keyframes drop{20%{transform:translate(4px,-4px) rotate(8deg)}to{opacity:0}}
+.trail{transform-box:fill-box;transform-origin:center;animation:trail .7s forwards}
+@keyframes trail{to{opacity:0;transform:scale(.1)}}
+.bubble{animation:floatup 2.3s ease-out forwards;pointer-events:none}
+.bubble rect{fill:#fff}
+.bubble.red rect{fill:#fecaca}
+.bubble text{fill:#1b1220;font-size:11px;font-weight:700;text-anchor:middle}
+@keyframes floatup{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.badge{transform-box:fill-box;transform-origin:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ---------- chips de cenário ---------- */
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.chip{
+  border:1px solid var(--line);border-left-width:6px;background:var(--panel2);color:var(--text);
+  border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;
+  display:flex;flex-direction:column;gap:2px;transition:.15s;
+}
+.chip:hover{transform:translateY(-2px)}
+.chip b{font-size:.88rem}
+.chip span{font-size:.78rem;color:var(--muted)}
+.chip.ok{border-left-color:var(--ok)}
+.chip.no{border-left-color:var(--no)}
+.chip.maybe{border-left-color:var(--maybe)}
+.chip[aria-pressed=true]{outline:2px solid var(--orange);background:#3b2449}
+.result{display:flex;gap:12px;margin-top:12px;border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:#150c1b}
+.result p{margin:6px 0 0;color:#e8dcf2;font-size:.94rem}
+.rbig{font-size:1.7rem;font-weight:800;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:#3a2c48}
+.result.ok{border-color:#256a45}.result.ok .rbig{background:var(--ok);color:#10281a}
+.result.no{border-color:#7a2d2d}.result.no .rbig{background:var(--no);color:#2c0b0b}
+.result.maybe{border-color:#7a6320}.result.maybe .rbig{background:var(--maybe);color:#2c2203}
+.rcmd{font-size:.85rem;color:var(--muted)}
+
+/* ---------- painel de informação ---------- */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pill{font-size:.75rem;padding:3px 10px;border-radius:99px;background:#4a2411;border:1px solid #e95420;color:#ffd2bf}
+.pill.ip{background:#0f3b3a;border-color:#2dd4bf;color:#c7fbf3}
+#info p{margin:0 0 6px;color:#e8dcf2}
+#info ul{margin:0;padding-left:1.15em;color:#e8dcf2}
+#info li{margin:3px 0}
+.sec{margin-top:14px;background:#2a1030;border:1px solid #6b2e83;border-radius:12px;padding:10px 12px}
+.sec b{display:block;margin-bottom:2px}
+
+/* ---------- seções abaixo ---------- */
+section.block{margin-top:34px}
+section.block>h2{font-size:1.45rem}
+section.block>p.lead{margin:0 0 14px;color:var(--muted);max-width:860px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:720px;background:var(--panel)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;font-size:.92rem}
+th{background:var(--panel2);font-size:.8rem;color:#e8dcf2}
+td:first-child,th:first-child{text-align:left}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#2f1e3c}
+tr.row.cur td{background:#3b2449}
+tr:last-child td{border-bottom:0}
+.legend{margin-top:8px;color:var(--muted);font-size:.85rem}
+
+.reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:10px}
+.req{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.req input{accent-color:var(--orange);width:18px;height:18px;margin-top:3px}
+.req:has(input:checked){border-color:var(--orange);background:#3b2449}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.wz{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.wzc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;border-top-width:5px}
+.wzc.fit{border-top-color:var(--ok)}
+.wzc.fitpf{border-top-color:var(--maybe)}
+.wzc.nofit{opacity:.55;border-top-color:var(--no)}
+.wzc b{display:block}
+.wzc small{color:var(--muted)}
+.wzc button{margin-top:8px}
+.tip{margin-top:12px;background:#0f3b3a;border:1px solid #2dd4bf;border-radius:12px;padding:10px 14px;color:#d5fbf5}
+.tip.warn{background:#3a2c0b;border-color:#fbbf24;color:#ffeab0}
+
+.combos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.combo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.combo h3{margin:0 0 6px}
+.combo ol{margin:6px 0 0;padding-left:1.2em;color:#e8dcf2;font-size:.92rem}
+pre{background:#0e0813;border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-size:.86rem;margin:0}
+.snip{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.snip h3{margin-top:0}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition:none !important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Placas de rede no <span>VirtualBox</span>: como o dado viaja?</h1>
+    <p>Escolha um modo abaixo e veja a topologia ganhar vida. Em cada cenário um pacote ✉️ sai de um ponto, tenta chegar ao destino e você descobre se ele <b>passa</b>, é <b>bloqueado</b> ou <b>depende</b> da configuração. Use isso antes de criar a VM: qual rede o <i>meu</i> cenário precisa?</p>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Modos de rede do VirtualBox"></nav>
+
+  <div class="main">
+    <div class="card">
+      <svg id="stage" viewBox="0 0 1040 520" role="img" aria-label="Topologia animada do modo de rede selecionado">
+        <defs>
+          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="gZone"></g><g id="gEdges"></g><g id="gNodes"></g><g id="gLbl"></g><g id="gFx"></g><g id="gPk"></g>
+      </svg>
+
+      <div class="controls">
+        <button class="btn primary" id="bReplay">▶ Repetir teste</button>
+        <button class="btn" id="bPause">⏸ Pausar</button>
+        <button class="btn" id="bAll">⏩ Rodar todos os testes</button>
+        <label>Velocidade <input type="range" id="speed" min="0.4" max="2.4" step="0.2" value="1" aria-label="Velocidade da animação"></label>
+        <label class="switch" id="pfBox"><input type="checkbox" id="pf"><span>Port Forwarding ativo (host 2222 → VM 22)</span></label>
+      </div>
+
+      <div class="narr" id="narr" aria-live="polite">Clique em um teste abaixo para ver o pacote viajando.</div>
+      <div class="chips" id="chips" role="group" aria-label="Cenários de teste"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <aside class="card" id="info"></aside>
+  </div>
+
+  <section class="block" id="matriz">
+    <h2>📊 Comparativo rápido</h2>
+    <p class="lead">Clique em uma linha para ver o modo animado lá em cima.</p>
+    <div class="tw"><table id="tbl"></table></div>
+    <div class="legend">✅ funciona · ⛔ bloqueado · 🔁 só com Port Forwarding · ❓ depende da configuração</div>
+  </section>
+
+  <section class="block" id="escolher">
+    <h2>🧭 Qual modo eu escolho?</h2>
+    <p class="lead">Marque o que o seu cenário precisa. Ou comece por um cenário pronto.</p>
+    <div class="presets" id="presets"></div>
+    <div class="reqs" id="reqs"></div>
+    <div id="wzOut"></div>
+  </section>
+
+  <section class="block" id="combos">
+    <h2>🧩 Combinações mais usadas em laboratório</h2>
+    <p class="lead">Cada VM pode ter até 4 adaptadores (aba <b>Rede</b> da VM), cada um em um modo diferente.</p>
+    <div class="combos">
+      <div class="combo"><h3>🎓 NAT + Host-Only</h3>
+        <p>A dupla clássica do curso: Internet para atualizar pacotes e acesso do host por SSH, sem expor a VM à rede.</p>
+        <ol><li>Adaptador 1: <b>NAT</b></li><li>Adaptador 2: <b>Host-Only</b></li></ol></div>
+      <div class="combo"><h3>🏢 Bridge</h3>
+        <p>Servidor "de verdade" na LAN: IP da rede da empresa, acessível por outros PCs. Aplique hardening antes.</p>
+        <ol><li>Adaptador 1: <b>Bridge</b></li></ol></div>
+      <div class="combo"><h3>🧱 VM firewall + Rede Interna</h3>
+        <p>Uma VM roteador/firewall faz a ponte entre fora e dentro. As VMs clientes só enxergam a Rede Interna.</p>
+        <ol><li>VM firewall, Adaptador 1 (WAN): <b>NAT</b> ou <b>Bridge</b></li><li>VM firewall, Adaptador 2 (LAN): <b>Rede Interna</b> "intnet"</li><li>VMs clientes: <b>Rede Interna</b> "intnet"</li></ol></div>
+      <div class="combo"><h3>🗄️ Rede NAT + Host-Only</h3>
+        <p>Vários servidores (web, banco, DNS) conversando e saindo para a Internet, com administração pelo host.</p>
+        <ol><li>Adaptador 1: <b>Rede NAT</b></li><li>Adaptador 2: <b>Host-Only</b></li></ol></div>
+    </div>
+
+    <div class="snip" style="margin-top:16px">
+      <div>
+        <h3>Ubuntu Server 26.04: configurando 2 adaptadores (Netplan)</h3>
+        <pre id="netplan">network:
+  version: 2
+  ethernets:
+    enp0s3:        # Adaptador 1 (NAT)
+      dhcp4: true
+    enp0s8:        # Adaptador 2 (Host-Only)
+      dhcp4: true</pre>
+        <div class="controls"><button class="btn" id="bCopy">📋 Copiar</button><span style="color:var(--muted);font-size:.85rem">Arquivo em <code>/etc/netplan/</code> · aplique com <code>sudo netplan apply</code>. Os nomes das interfaces podem variar.</span></div>
+      </div>
+      <div>
+        <h3>Conferindo dentro da VM</h3>
+        <pre>ip -br a            # interfaces e IPs
+ip route            # rota padrão (gateway)
+ping -c3 8.8.8.8    # Internet por IP
+ping -c3 ubuntu.com # DNS + Internet
+resolvectl status   # servidores DNS em uso</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Material de apoio do curso Ubuntu Server 26.04: Segurança e Hardening. Os endereços IP mostrados são os padrões típicos do VirtualBox e podem variar conforme a versão e a sua configuração.
+  </footer>
+</div>
+<noscript><p style="padding:20px;color:#fff">Esta página precisa de JavaScript para exibir as animações.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* =============================================================
+   Utilidades SVG
+   ============================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const txt = (parent, attrs, str) => { const t = el('text', attrs, parent); t.textContent = str; return t; };
+
+const gZone = $('#gZone'), gEdges = $('#gEdges'), gNodes = $('#gNodes'),
+      gLbl = $('#gLbl'), gFx = $('#gFx'), gPk = $('#gPk');
+
+/* =============================================================
+   Dados: cenários de teste
+   ============================================================= */
+const SC = ['out', 'host2vm', 'vm2vm', 'in', 'vm2host'];
+const SCN = {
+  out:     { n: 'VM → Internet',      c: 'apt update' },
+  host2vm: { n: 'Host → VM',          c: 'ssh usuario@IP-DA-VM' },
+  vm2vm:   { n: 'VM ↔ VM',            c: 'ping IP-DA-OUTRA-VM' },
+  in:      { n: 'LAN/Internet → VM',  c: 'ssh a partir de outro PC da rede' },
+  vm2host: { n: 'VM → Host',          c: 'ping IP-DO-HOST' }
+};
+
+/* Nós comuns a todos os modos (cada modo pode sobrescrever) */
+const BASE = {
+  hostos:   { x: 450, y: 100, icon: '🐧', label: 'Host',         sub: 'seu computador',    kind: 'host' },
+  nic:      { x: 620, y: 260, icon: '🔌', label: 'Placa física', sub: 'Ethernet / Wi-Fi',  kind: 'host' },
+  router:   { x: 800, y: 260, icon: '📡', label: 'Roteador',     sub: 'LAN 192.168.0.0/24', kind: 'ext' },
+  internet: { x: 950, y: 110, icon: '🌐', label: 'Internet',     sub: '',                  kind: 'ext' },
+  lanpc:    { x: 950, y: 410, icon: '💻', label: 'Outro PC',     sub: 'da sua LAN',        kind: 'ext' },
+  vm1:      { x: 110, y: 140, icon: '🖥️', label: 'VM 1',         sub: '',                  kind: 'vm' },
+  vm2:      { x: 110, y: 380, icon: '🖥️', label: 'VM 2',         sub: '',                  kind: 'vm' }
+};
+const COMMON_EDGES = [['nic', 'router'], ['router', 'internet'], ['router', 'lanpc']];
+
+/* Convenção dos fluxos:
+   s: 'ok' | 'no' | 'maybe'    p: caminho (ids de nós)    m: mensagem
+   b: [segmento, fração|'n']   onde o pacote para quando bloqueado ('n' = na borda do nó)
+   pf: variante quando o Port Forwarding está ativo */
+const MODES = [
+/* ---------------------------------------------------------- NAT */
+{
+  id: 'nat', icon: '🔀', name: 'NAT', short: 'Só saída', badge: 'Padrão do VirtualBox',
+  ui: 'NAT', pfCapable: true,
+  ip: ['VM: 10.0.2.15', 'Gateway: 10.0.2.2', 'DNS: 10.0.2.3'],
+  nodes: {
+    vm1: { sub: '10.0.2.15' }, vm2: { sub: '10.0.2.15' },
+    nat1: { x: 270, y: 140, w: 140, icon: '🔀', label: 'Motor NAT', sub: 'só da VM 1', kind: 'net', tag: 'SNAT: 10.0.2.15 → IP do host', pfText: 'host:2222 → VM:22' },
+    nat2: { x: 270, y: 380, w: 140, icon: '🔀', label: 'Motor NAT', sub: 'só da VM 2', kind: 'net', tag: 'SNAT: 10.0.2.15 → IP do host' },
+    hostos: { x: 450, y: 260, w: 120, sub: '10.0.2.2 p/ a VM' }
+  },
+  edges: [['vm1', 'nat1'], ['vm2', 'nat2'], ['nat1', 'hostos'], ['nat2', 'hostos'], ['hostos', 'nic']],
+  flows: {
+    out: { s: 'ok', p: ['vm1', 'nat1', 'hostos', 'nic', 'router', 'internet'],
+      m: 'O motor NAT troca o IP de origem (10.0.2.15) pelo IP do host, e a resposta volta pelo mesmo caminho. A VM acessa a Internet sem nenhuma configuração extra.' },
+    host2vm: { s: 'no', p: ['hostos', 'nat1', 'vm1'], b: [0, 'n'],
+      m: 'Bloqueado: o NAT só deixa passar conexões iniciadas de dentro. Quem vem de fora, inclusive o próprio host, é descartado.',
+      pf: { s: 'ok', p: ['hostos', 'nat1', 'vm1'], m: 'Com a regra de Port Forwarding (porta 2222 do host → 22 da VM) o NAT encaminha a conexão: ssh -p 2222 usuario@127.0.0.1' } },
+    vm2vm: { s: 'no', p: ['vm1', 'nat1', 'hostos', 'nat2', 'vm2'], b: [2, 'n'],
+      m: 'Bloqueado: cada VM tem o seu próprio NAT, isolado (repare que as duas têm o mesmo IP, 10.0.2.15). Para as VMs se falarem, use Rede NAT, Rede Interna, Host-Only ou Bridge.' },
+    in: { s: 'no', p: ['lanpc', 'router', 'nic', 'hostos', 'nat1', 'vm1'], b: [3, 'n'],
+      m: 'Bloqueado: a VM fica escondida atrás do NAT e ninguém da LAN ou da Internet consegue iniciar a conexão. É uma proteção padrão.',
+      pf: { s: 'ok', p: ['lanpc', 'router', 'nic', 'hostos', 'nat1', 'vm1'], m: 'Com Port Forwarding, a porta 2222 do host vira a porta de entrada da VM e fica acessível a toda a LAN pelo IP do host. Abra só o necessário!' } },
+    vm2host: { s: 'ok', p: ['vm1', 'nat1', 'hostos'],
+      m: 'A VM alcança o host pelo IP 10.0.2.2, o "gateway" do NAT, que aponta para o próprio host.' }
+  },
+  how: 'Cada VM ganha o seu próprio "roteador" interno (motor NAT) dentro do VirtualBox. Ela recebe por DHCP o IP 10.0.2.15, gateway 10.0.2.2 e DNS 10.0.2.3. A saída para a Internet usa o IP do host; a entrada só existe com Port Forwarding.',
+  use: ['A máquina só precisa de Internet (apt update, apt install, downloads)', 'Primeira instalação do Ubuntu Server: funciona sem configurar nada', 'Laboratório individual em que ninguém precisa acessar a VM'],
+  avoid: ['VMs que precisam conversar entre si', 'Servidores que outros PCs devem acessar, a não ser com Port Forwarding'],
+  sec: 'Excelente postura padrão: a VM não aparece na LAN. Cada porta encaminhada (Port Forward) vira superfície de ataque: abra só o necessário e proteja com firewall (UFW).'
+},
+/* ---------------------------------------------------------- Bridge */
+{
+  id: 'bridge', icon: '🌉', name: 'Placa em modo Bridge', short: 'Como um PC da LAN', badge: 'Máxima conectividade',
+  ui: 'Placa em modo Bridge (Bridged Adapter)',
+  ip: ['IP da sua LAN, ex.: 192.168.0.51', 'DHCP do roteador'],
+  nodes: {
+    vm1: { sub: '192.168.0.51' }, vm2: { sub: '192.168.0.52' },
+    sw: { x: 290, y: 260, w: 150, icon: '🔗', label: 'Bridge', sub: 'switch virtual', kind: 'net', tag: 'Sem tradução: a VM usa o seu próprio MAC/IP' }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw'], ['sw', 'nic'], ['hostos', 'sw']],
+  flows: {
+    out:     { s: 'ok', p: ['vm1', 'sw', 'nic', 'router', 'internet'], m: 'A VM sai pela placa física do host usando o próprio IP da LAN (recebido do DHCP do roteador). O VirtualBox não faz nenhuma tradução.' },
+    host2vm: { s: 'ok', p: ['hostos', 'sw', 'vm1'], m: 'Funciona: host e VM estão na mesma rede. ssh usuario@IP-DA-VM, direto.' },
+    vm2vm:   { s: 'ok', p: ['vm1', 'sw', 'vm2'], m: 'Funciona: as VMs são como dois PCs ligados no mesmo switch.' },
+    in:      { s: 'ok', p: ['lanpc', 'router', 'nic', 'sw', 'vm1'], m: 'Funciona: qualquer dispositivo da LAN alcança a VM diretamente. Por isso, aplique hardening antes (SSH, firewall, atualizações).' },
+    vm2host: { s: 'ok', p: ['vm1', 'sw', 'hostos'], m: 'Funciona: o host é só mais um equipamento da rede.' }
+  },
+  how: 'A VM é conectada diretamente à sua rede física, por meio da placa do host. Ela tem MAC e IP próprios, recebidos do DHCP do roteador, e se comporta como um computador a mais na LAN.',
+  use: ['Simular um servidor físico real (SSH, web, DNS, DHCP…) acessado por toda a rede', 'Testar serviços que clientes da LAN precisam alcançar', 'Cenários on-premises com IP na faixa da empresa'],
+  avoid: ['Redes públicas, de hotel ou corporativas que limitam vários MACs na mesma porta', 'Wi-Fi com restrições (alguns pontos de acesso recusam o bridge)', 'Laboratórios com serviços inseguros: a VM fica exposta à LAN inteira'],
+  sec: 'É a maior exposição: qualquer dispositivo da LAN alcança a VM. Antes de ligar, aplique hardening (SSH com chave, UFW/nftables, atualizações, Fail2ban) e mantenha o "Modo Promíscuo" em Negar.'
+},
+/* ---------------------------------------------------------- Rede Interna */
+{
+  id: 'internal', icon: '🔒', name: 'Rede Interna', short: 'Laboratório isolado', badge: 'Isolamento total',
+  ui: 'Rede Interna (Internal Network)',
+  ip: ['Sem DHCP', 'IP estático, ex.: 10.10.10.0/24'],
+  nodes: {
+    vm1: { sub: '10.10.10.11 (estático)' }, vm2: { sub: '10.10.10.12 (estático)' },
+    sw: { x: 290, y: 260, w: 150, icon: '🔒', label: 'Rede Interna', sub: 'nome: "intnet"', kind: 'net' }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw']],
+  flows: {
+    out:     { s: 'no', p: ['vm1', 'sw', 'nic'], b: [1, 0.5], m: 'Bloqueado: a Rede Interna não tem saída. Para Internet, use uma VM roteador/firewall com 2 adaptadores ou um segundo adaptador em NAT.' },
+    host2vm: { s: 'no', p: ['hostos', 'sw', 'vm1'], b: [0, 0.5], m: 'Bloqueado: o host não participa da Rede Interna e não enxerga esse switch.' },
+    vm2vm:   { s: 'ok', p: ['vm1', 'sw', 'vm2'], m: 'Funciona: VMs com o mesmo nome de rede interna (ex.: "intnet") se enxergam. Sem DHCP: configure IP estático ou suba uma VM com servidor DHCP.' },
+    in:      { s: 'no', p: ['lanpc', 'router', 'nic', 'sw', 'vm1'], b: [2, 0.5], m: 'Bloqueado: não existe nenhuma ponte entre a Rede Interna e a rede física.' },
+    vm2host: { s: 'no', p: ['vm1', 'sw', 'hostos'], b: [1, 0.5], m: 'Bloqueado: o host fica de fora. Se precisar administrar a VM, use Host-Only em outro adaptador.' }
+  },
+  how: 'Cria um switch virtual totalmente isolado, identificado por um nome (ex.: "intnet"). Só as VMs com o mesmo nome se enxergam. Nem o host nem a Internet participam, e não há DHCP: use IP estático ou uma VM servindo DHCP.',
+  use: ['Laboratório de segurança isolado (ataque/defesa, análise de malware, pentest)', 'Simular uma LAN interna atrás de uma VM firewall/roteador (pfSense, OPNsense, Ubuntu como gateway)', 'Praticar DHCP, DNS e VLANs sem afetar a rede real'],
+  avoid: ['Quando você precisa acessar a VM pelo host (SSH) ou baixar pacotes: combine com outro adaptador'],
+  sec: 'Isolamento máximo entre os modos. Ideal para montar zonas de rede (DMZ / LAN interna): coloque uma VM firewall com um adaptador em NAT/Bridge e outro na Rede Interna.'
+},
+/* ---------------------------------------------------------- Host-only */
+{
+  id: 'hostonly', icon: '🏠', name: 'Exclusiva de hospedeiro', short: 'Host-Only', badge: 'Host + VMs',
+  ui: 'Placa de rede exclusiva de hospedeiro (Host-Only)',
+  ip: ['Host: 192.168.56.1', 'VMs: 192.168.56.101–254 (DHCP do VirtualBox)'],
+  nodes: {
+    vm1: { sub: '192.168.56.101' }, vm2: { sub: '192.168.56.102' },
+    hostos: { sub: 'vboxnet0: 192.168.56.1' },
+    sw: { x: 290, y: 260, w: 150, icon: '🏠', label: 'Host-Only', sub: 'switch virtual', kind: 'net' }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw'], ['hostos', 'sw', { label: 'vboxnet0' }]],
+  flows: {
+    out:     { s: 'no', p: ['vm1', 'sw', 'nic'], b: [1, 0.5], m: 'Bloqueado: não há rota para fora. Adicione um segundo adaptador em NAT para a VM ter Internet.' },
+    host2vm: { s: 'ok', p: ['hostos', 'sw', 'vm1'], m: 'Funciona: o host tem um adaptador virtual (vboxnet0) nessa rede. ssh usuario@192.168.56.101.' },
+    vm2vm:   { s: 'ok', p: ['vm1', 'sw', 'vm2'], m: 'Funciona: as VMs da mesma rede Host-Only conversam entre si.' },
+    in:      { s: 'no', p: ['lanpc', 'router', 'nic', 'sw', 'vm1'], b: [2, 0.5], m: 'Bloqueado: a LAN física não enxerga a rede Host-Only; só o seu host.' },
+    vm2host: { s: 'ok', p: ['vm1', 'sw', 'hostos'], m: 'Funciona: a VM alcança o host em 192.168.56.1.' }
+  },
+  how: 'Cria uma rede privada entre o host e as VMs, por meio de um adaptador virtual no host (vboxnet0, geralmente 192.168.56.1). O VirtualBox pode oferecer um servidor DHCP embutido. Não há saída para a Internet.',
+  use: ['Acessar a VM por SSH/HTTP a partir do host sem expô-la à LAN', 'Rede de gerenciamento do servidor', 'Combinar com um 2º adaptador NAT: Internet + acesso do host (combinação mais usada em cursos)'],
+  avoid: ['Quando a VM precisa de Internet sozinha (use junto com NAT)', 'Quando outros PCs da rede precisam acessar a VM'],
+  sec: 'Só o seu host alcança a VM, ótimo para administrar com segurança. Em Linux/macOS, faixas de IP fora de 192.168.56.0/21 exigem permissão em /etc/vbox/networks.conf.'
+},
+/* ---------------------------------------------------------- Generic */
+{
+  id: 'generic', icon: '🧩', name: 'Driver Genérico', short: 'Avançado', badge: 'Uso avançado',
+  ui: 'Driver Genérico (Generic Driver)',
+  ip: ['Definido pelo driver', 'UDPTunnel: endereço/porta de origem e destino'],
+  names: { in: 'Outro host → VM' },
+  nodes: {
+    sw: { x: 290, y: 260, w: 150, icon: '🧩', label: 'Driver Genérico', sub: 'UDPTunnel / VDE', kind: 'net' },
+    lanpc: { label: 'Outro host', sub: 'VirtualBox / VDE', icon: '🖧' }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw'], ['sw', 'nic', { dash: 1, label: 'UDP / VDE' }], ['hostos', 'sw', { dash: 1 }]],
+  flows: {
+    out:     { s: 'maybe', p: ['vm1', 'sw', 'nic', 'router', 'internet'], m: 'Depende do driver: o Driver Genérico não traz NAT nem DHCP prontos. Só há Internet se o outro lado do túnel/VDE rotear.' },
+    host2vm: { s: 'maybe', p: ['hostos', 'sw', 'vm1'], m: 'Depende: o host só participa se você ligar uma interface dele ao VDE ou ao túnel.' },
+    vm2vm:   { s: 'maybe', p: ['vm1', 'sw', 'vm2'], m: 'Depende: com um switch VDE compartilhado as VMs se enxergam; com UDP Tunnel a ligação é ponto a ponto.' },
+    in:      { s: 'maybe', p: ['lanpc', 'router', 'nic', 'sw', 'vm1'], m: 'O caso clássico: túnel UDP entre dois hosts diferentes, ligando VMs de máquinas distintas como se estivessem no mesmo switch.' },
+    vm2host: { s: 'maybe', p: ['vm1', 'sw', 'hostos'], m: 'Depende da configuração do driver. Não existe atalho pronto como o 10.0.2.2 do NAT.' }
+  },
+  how: 'Em vez de um modo pronto, você escolhe um driver de rede avançado: UDPTunnel (liga VMs de hosts diferentes por UDP) ou VDE (switch virtual do Linux). Não traz NAT nem DHCP; tudo depende do driver e do que existe do outro lado.',
+  use: ['Ligar VMs em máquinas físicas diferentes como se estivessem no mesmo switch (UDP Tunnel)', 'Integrar com VDE em laboratórios avançados de redes', 'Drivers fornecidos por Extension Packs'],
+  avoid: ['Cursos introdutórios: NAT, Bridge, Rede Interna e Host-Only cobrem quase tudo'],
+  sec: 'O tráfego do túnel UDP não é criptografado por padrão. Não use pela Internet sem uma VPN (WireGuard, IPsec) por baixo.'
+},
+/* ---------------------------------------------------------- Rede NAT */
+{
+  id: 'natnet', icon: '🏘️', name: 'Rede NAT', short: 'NAT compartilhado', badge: 'Melhor para clusters',
+  ui: 'Rede NAT (NAT Network)', pfCapable: true,
+  ip: ['Ex.: 10.0.2.0/24', 'DHCP do VirtualBox', 'IP diferente por VM'],
+  nodes: {
+    vm1: { sub: '10.0.2.4' }, vm2: { sub: '10.0.2.5' },
+    sw: { x: 270, y: 260, w: 150, icon: '🏘️', label: 'Rede NAT', sub: '"NatNetwork" 10.0.2.0/24', kind: 'net', tag: 'SNAT: 10.0.2.x → IP do host', pfText: 'host:2222 → VM1:22' },
+    hostos: { x: 450, y: 260, w: 120 }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw'], ['sw', 'hostos', { label: 'NAT' }], ['hostos', 'nic']],
+  flows: {
+    out:     { s: 'ok', p: ['vm1', 'sw', 'hostos', 'nic', 'router', 'internet'], m: 'As VMs saem para a Internet por um NAT compartilhado, cada uma com o seu IP (ex.: 10.0.2.4 e 10.0.2.5).' },
+    host2vm: { s: 'no', p: ['hostos', 'sw', 'vm1'], b: [0, 'n'],
+      m: 'Bloqueado: como no NAT simples, o host não alcança as VMs sem Port Forwarding.',
+      pf: { s: 'ok', p: ['hostos', 'sw', 'vm1'], m: 'Regra de Port Forwarding na Rede NAT (porta 2222 do host → 22 da VM 1): ssh -p 2222 usuario@127.0.0.1' } },
+    vm2vm:   { s: 'ok', p: ['vm1', 'sw', 'vm2'], m: 'Funciona: é a grande vantagem sobre o NAT simples. Todas as VMs da Rede NAT conversam entre si e ainda saem para a Internet.' },
+    in:      { s: 'no', p: ['lanpc', 'router', 'nic', 'hostos', 'sw', 'vm1'], b: [3, 'n'],
+      m: 'Bloqueado: a rede fica escondida atrás do NAT, como uma LAN privada atrás de um roteador.',
+      pf: { s: 'ok', p: ['lanpc', 'router', 'nic', 'hostos', 'sw', 'vm1'], m: 'Com Port Forwarding, a porta do host passa a ser acessível de toda a LAN. Abra só o necessário.' } },
+    vm2host: { s: 'maybe', p: ['vm1', 'sw', 'hostos'], m: 'Depende: não existe o atalho 10.0.2.2 do modo NAT. Use o IP real do host (ex.: o da sua LAN).' }
+  },
+  how: 'Uma rede NAT criada por você (Ferramentas → Rede / Network Manager) e compartilhada por várias VMs. Elas recebem IPs diferentes por DHCP (ex.: 10.0.2.x), conversam entre si e saem para a Internet via NAT. Entrada de fora só com Port Forwarding.',
+  use: ['Vários servidores (web, banco, DNS) conversando entre si e com acesso à Internet', 'Laboratório on-premises com rede privada compartilhada', 'Quando o NAT simples não basta porque as VMs precisam se enxergar'],
+  avoid: ['Quando o host precisa acessar as VMs sem Port Forward (adicione um adaptador Host-Only)'],
+  sec: 'Equivale a uma LAN privada atrás de um roteador: as VMs não ficam visíveis na rede real. Crie a rede no Network Manager antes de selecioná-la na VM.'
+},
+/* ---------------------------------------------------------- Cloud */
+{
+  id: 'cloud', icon: '☁️', name: 'Rede Cloud [Experimental]', short: 'Experimental', badge: 'Experimental',
+  ui: 'Rede Cloud (Cloud Network) [Experimental]',
+  ip: ['IP dentro da sub-rede da VCN (OCI)', 'Requer conta Oracle Cloud'],
+  names: { out: 'VM → Nuvem (OCI)', in: 'Nuvem (OCI) → VM' },
+  hide: ['lanpc'],
+  nodes: {
+    internet: { icon: '☁️', label: 'Oracle Cloud', sub: 'VCN / sub-rede (OCI)' },
+    router: { sub: 'sua rede → Internet' },
+    sw: { x: 290, y: 260, w: 150, icon: '🔐', label: 'Cloud Tunnel', sub: 'experimental', kind: 'net' }
+  },
+  edges: [['vm1', 'sw'], ['vm2', 'sw'], ['sw', 'nic', { label: 'túnel' }]],
+  flows: {
+    out:     { s: 'ok', p: ['vm1', 'sw', 'nic', 'router', 'internet'], m: 'Com a conta OCI e o túnel configurados, a VM entra na sub-rede da Oracle Cloud e passa a se comportar como mais uma instância da VCN.' },
+    host2vm: { s: 'no', p: ['hostos', 'sw', 'vm1'], b: [0, 0.5], m: 'Bloqueado: o modo é um túnel para a nuvem, sem ligação direta com o host. Use outro adaptador (Host-Only/NAT) para administrar.' },
+    vm2vm:   { s: 'maybe', p: ['vm1', 'sw', 'vm2'], m: 'Depende: cada VM é membro da sub-rede na nuvem e falam entre si se as regras (Security List / NSG) da OCI permitirem.' },
+    in:      { s: 'maybe', p: ['internet', 'router', 'nic', 'sw', 'vm1'], m: 'Depende: recursos da VCN alcançam a VM pelo túnel, conforme as regras de segurança da OCI.' },
+    vm2host: { s: 'no', p: ['vm1', 'sw', 'hostos'], b: [1, 0.5], m: 'Bloqueado: o túnel não oferece ligação com o host. Combine com Host-Only ou NAT.' }
+  },
+  how: 'Recurso experimental do VirtualBox 7.x que conecta a VM local a uma sub-rede de nuvem da Oracle Cloud Infrastructure (OCI) por meio de um túnel, como se a VM fosse mais uma instância da VCN. Confira a documentação da sua versão.',
+  use: ['Demonstrar redes híbridas (on-premises ↔ nuvem) em aula', 'Testar uma VM local falando com recursos na OCI'],
+  avoid: ['Produção ou aulas que exigem estabilidade', 'Quando não há conta e credenciais OCI configuradas'],
+  sec: 'Exige conta e credenciais OCI: proteja a chave de API e restrinja Security Lists/NSG ao mínimo. Por ser experimental, não use em ambientes críticos.'
+},
+/* ---------------------------------------------------------- Não conectado */
+{
+  id: 'none', icon: '✂️', name: 'Não conectado', short: 'Cabo solto', badge: 'Sem rede',
+  ui: 'Não conectado (Not Attached)',
+  ip: ['Interface com link DOWN', 'Sem IP'],
+  nodes: {
+    vm1: { sub: 'cabo desconectado' }, vm2: { sub: 'cabo desconectado' },
+    cut: { x: 290, y: 260, w: 150, icon: '✂️', label: 'Sem conexão', sub: 'link DOWN', kind: 'net' }
+  },
+  edges: [['vm1', 'cut', { cut: 1, label: '✂️' }], ['vm2', 'cut', { cut: 1, label: '✂️' }]],
+  flows: {
+    out:     { s: 'no', p: ['vm1', 'cut', 'nic', 'router', 'internet'], b: [0, 0.5], m: 'Bloqueado: com o cabo desconectado, o Ubuntu vê a interface com link DOWN (NO-CARRIER).' },
+    host2vm: { s: 'no', p: ['hostos', 'cut', 'vm1'], b: [0, 0.5], m: 'Bloqueado: sem cabo, não há por onde entrar.' },
+    vm2vm:   { s: 'no', p: ['vm1', 'cut', 'vm2'], b: [0, 0.5], m: 'Bloqueado: a VM fica totalmente isolada, inclusive das outras VMs.' },
+    in:      { s: 'no', p: ['lanpc', 'router', 'nic', 'cut', 'vm1'], b: [2, 0.5], m: 'Bloqueado: ninguém alcança a VM.' },
+    vm2host: { s: 'no', p: ['vm1', 'cut', 'hostos'], b: [0, 0.5], m: 'Bloqueado: a VM não enxerga nem o host.' }
+  },
+  how: 'A placa de rede existe na VM, mas o "cabo virtual" está desconectado: o Ubuntu enxerga a interface com link DOWN. É como puxar o cabo da tomada.',
+  use: ['Isolar totalmente a VM (análise de malware, testes offline)', 'Simular falha de link e ver como o sistema reage', 'Manter o adaptador configurado e ligar a rede depois'],
+  avoid: ['Qualquer cenário que precise de rede'],
+  sec: 'Isolamento total. Em Rede → Avançado há a opção "Cabo conectado": você liga e desliga o cabo com a VM em execução.'
+}
+];
+
+/* =============================================================
+   Estado
+   ============================================================= */
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { mode: 'nat', sc: 'out', pf: false, speed: 1 };
+let M = MODES[0], N = {}, E = [], edgeEl = {};
+let run = 0, allId = 0, paused = false;
+
+const modeById = id => MODES.find(m => m.id === id);
+const scName = sc => (M.names && M.names[sc]) || SCN[sc].n;
+function flowOf(m, sc, usePf) {
+  const base = m.flows[sc];
+  if (usePf && m.pfCapable && base.pf) return Object.assign({}, base, base.pf, { viaPf: true });
+  return base;
+}
+const flow = sc => flowOf(M, sc, state.pf);
+function statusText(f, m) {
+  if (f.viaPf) return '✔ Via Port Forward';
+  if (f.s === 'ok') return '✔ Funciona';
+  if (f.s === 'maybe') return '? Depende';
+  if (f.pf && m.pfCapable) return '✖ Só com Port Forward';
+  return '✖ Bloqueado';
+}
+
+/* =============================================================
+   Cena (SVG)
+   ============================================================= */
+function buildScene() {
+  [gZone, gEdges, gNodes, gLbl, gFx, gPk].forEach(g => g.replaceChildren());
+  N = {};
+  Object.keys(BASE).forEach(id => N[id] = Object.assign({ id, w: 136, h: 66 }, BASE[id]));
+  Object.keys(M.nodes).forEach(id => N[id] = Object.assign({ id, w: 136, h: 66 }, N[id] || {}, M.nodes[id]));
+  (M.hide || []).forEach(id => delete N[id]);
+  E = COMMON_EDGES.concat(M.edges)
+    .filter(e => N[e[0]] && N[e[1]])
+    .map(e => Object.assign({ a: e[0], b: e[1] }, e[2] || {}));
+
+  el('rect', { class: 'hostbox', x: 20, y: 28, width: 680, height: 474, rx: 22 }, gZone);
+  txt(gZone, { class: 'zone', x: 40, y: 56 }, '💻 HOST · seu computador com VirtualBox');
+  txt(gZone, { class: 'zone r', x: 728, y: 56 }, (M.id === 'cloud' ? '🌍 FORA DO HOST' : '🏢 REDE FÍSICA / EXTERNO'));
+
+  edgeEl = {};
+  E.forEach(e => {
+    const A = N[e.a], B = N[e.b];
+    const ln = el('line', { class: 'edge' + (e.dash ? ' dash' : '') + (e.cut ? ' cut' : ''), x1: A.x, y1: A.y, x2: B.x, y2: B.y }, gEdges);
+    edgeEl[[e.a, e.b].sort().join('|')] = ln;
+    if (e.label) {
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, w = e.label.length * 6.2 + 14;
+      const g = el('g', { class: 'elbl', transform: `translate(${mx},${my})` }, gLbl);
+      el('rect', { x: -w / 2, y: -10, width: w, height: 20, rx: 10 }, g);
+      txt(g, { y: 4 }, e.label);
+    }
+  });
+
+  Object.values(N).forEach(n => {
+    const g = el('g', { class: `node ${n.kind}`, transform: `translate(${n.x - n.w / 2},${n.y - n.h / 2})` }, gNodes);
+    el('rect', { width: n.w, height: n.h, rx: 14 }, g);
+    txt(g, { class: 'ic', x: n.w / 2, y: 26 }, n.icon);
+    txt(g, { class: 'lb', x: n.w / 2, y: 45 }, n.label);
+    if (n.sub) txt(g, { class: 'sb', x: n.w / 2, y: 59 }, n.sub);
+    n.g = g;
+    if (state.pf && M.pfCapable && n.pfText) {
+      const w = n.pfText.length * 6.4 + 16;
+      const p = el('g', { class: 'pf', transform: `translate(${n.x},${n.y + n.h / 2 + 15})` }, gLbl);
+      el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11 }, p);
+      txt(p, { y: 4 }, '🔁 ' + n.pfText);
+    }
+  });
+}
+
+function pulse(id) {
+  const n = N[id]; if (!n) return;
+  n.g.classList.remove('pulse'); void n.g.getBoundingClientRect(); n.g.classList.add('pulse');
+  setTimeout(() => n.g && n.g.classList.remove('pulse'), 520);
+}
+function hot(p, on) {
+  for (let i = 0; i < p.length - 1; i++) {
+    const e = edgeEl[[p[i], p[i + 1]].sort().join('|')];
+    if (e) e.classList.toggle('hot', on);
+  }
+}
+function clearFx() {
+  gFx.replaceChildren(); gPk.replaceChildren();
+  Object.values(edgeEl).forEach(e => e.classList.remove('hot'));
+}
+function bubbleAt(x, y, text, cls) {
+  const w = text.length * 5.8 + 18;
+  const g = el('g', { transform: `translate(${x},${y})` }, gFx);
+  const i = el('g', { class: 'bubble ' + (cls || '') }, g);
+  el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11 }, i);
+  txt(i, { y: 4 }, text);
+  setTimeout(() => g.remove(), 2400);
+}
+function badge(x, y, type) {
+  const col = { ok: '#4ade80', no: '#f87171', maybe: '#fbbf24' }[type];
+  const ch = { ok: '✔', no: '✖', maybe: '?' }[type];
+  const g = el('g', { transform: `translate(${x},${y})` }, gFx);
+  const i = el('g', { class: 'badge' }, g);
+  el('circle', { r: 16, fill: col, stroke: '#fff', 'stroke-width': 2 }, i);
+  txt(i, { y: 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 800, fill: '#1b1220' }, ch);
+}
+function packet(color) {
+  const g = el('g', { class: 'pkt' }, gPk);
+  el('rect', { class: 'body', x: -13, y: -10, width: 26, height: 20, rx: 4, fill: color, stroke: '#fff', 'stroke-width': 1.8 }, g);
+  el('path', { d: 'M-13,-10 L0,2 L13,-10', fill: 'none', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g);
+  return g;
+}
+
+/* =============================================================
+   Animação
+   ============================================================= */
+function enterFrac(a, b) {
+  const A = N[a], B = N[b], dx = Math.abs(B.x - A.x), dy = Math.abs(B.y - A.y);
+  const s = Math.min(dx ? B.w / 2 / dx : Infinity, dy ? B.h / 2 / dy : Infinity);
+  return Math.max(0, 1 - s - 0.03);
+}
+function wait(sec, id) {
+  return new Promise(res => {
+    let t = 0, last = performance.now();
+    (function f(now) {
+      if (id !== run) return res(false);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!paused) t += dt * (0.6 + state.speed * 0.4);
+      if (t >= sec) return res(true);
+      requestAnimationFrame(f);
+    })(last);
+  });
+}
+function move(pk, a, b, frac, id) {
+  return new Promise(res => {
+    const A = N[a], B = N[b], dx = B.x - A.x, dy = B.y - A.y, full = Math.hypot(dx, dy) || 1;
+    const L = full * frac; let d = 0, since = 0, last = performance.now();
+    const color = pk.querySelector('.body').getAttribute('fill');
+    pk.setAttribute('transform', `translate(${A.x},${A.y})`);
+    (function f(now) {
+      if (id !== run) return res(false);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!paused) { d += 300 * state.speed * dt; since += dt; }
+      const k = Math.min(d, L) / full;
+      const x = A.x + dx * k, y = A.y + dy * k;
+      pk.setAttribute('transform', `translate(${x},${y})`);
+      if (since > 0.045 && !paused) {
+        since = 0;
+        const c = el('circle', { class: 'trail', cx: x, cy: y, r: 5, fill: color, opacity: 0.55 }, gFx);
+        setTimeout(() => c.remove(), 800);
+      }
+      if (d >= L) return res(true);
+      requestAnimationFrame(f);
+    })(last);
+  });
+}
+const narr = t => { $('#narr').textContent = t; };
+
+async function runFlow(sc) {
+  const id = ++run;
+  clearFx();
+  setScenario(sc);
+  const f = flow(sc), p = f.p;
+  $('#result').className = 'result';
+  $('#result').innerHTML = `<div class="rbig">⏳</div><div><div class="rtitle"><b>Testando…</b> ${scName(sc)}</div><div class="rcmd">Exemplo: <code>${SCN[sc].c}</code></div></div>`;
+  hot(p, true);
+  const pk = packet('#ff7a45');
+  const blocked = f.s === 'no';
+  let stopPt = null;
+
+  for (let i = 0; i < p.length - 1; i++) {
+    narr(`Ida · ${N[p[i]].label} → ${N[p[i + 1]].label}`);
+    let frac = 1, stop = false;
+    if (blocked && f.b && f.b[0] === i) { stop = true; frac = f.b[1] === 'n' ? enterFrac(p[i], p[i + 1]) : f.b[1]; }
+    if (!await move(pk, p[i], p[i + 1], frac, id)) return false;
+    if (stop) {
+      const A = N[p[i]], B = N[p[i + 1]];
+      stopPt = { x: A.x + (B.x - A.x) * frac, y: A.y + (B.y - A.y) * frac };
+      break;
+    }
+    pulse(p[i + 1]);
+    const mid = N[p[i + 1]];
+    if (i + 1 < p.length - 1 && mid.tag) bubbleAt(mid.x, mid.y - mid.h / 2 - 16, mid.tag);
+    if (!await wait(0.1, id)) return false;
+  }
+
+  const last = N[p[p.length - 1]];
+  if (blocked) {
+    if (!stopPt) stopPt = { x: last.x, y: last.y };
+    badge(stopPt.x, stopPt.y, 'no');
+    bubbleAt(stopPt.x, stopPt.y - 30, 'Bloqueado!', 'red');
+    pk.classList.add('drop');
+    narr('⛔ O pacote parou aqui e não chegou ao destino.');
+  } else if (f.s === 'maybe') {
+    badge(last.x + last.w / 2 - 6, last.y - last.h / 2 + 2, 'maybe');
+    narr('❓ Pode chegar ou não: depende da configuração do driver / da nuvem.');
+    pk.classList.add('drop');
+  } else {
+    badge(last.x + last.w / 2 - 6, last.y - last.h / 2 + 2, 'ok');
+    narr('✔ Chegou! Agora a resposta faz o caminho de volta…');
+    pk.querySelector('.body').setAttribute('fill', '#34d399');
+    const r = p.slice().reverse();
+    for (let i = 0; i < r.length - 1; i++) {
+      narr(`Volta · ${N[r[i]].label} → ${N[r[i + 1]].label}`);
+      if (!await move(pk, r[i], r[i + 1], 1, id)) return false;
+      pulse(r[i + 1]);
+    }
+    narr('✔ Ida e volta completas: a comunicação funciona nos dois sentidos.');
+    pk.classList.add('drop');
+  }
+  showResult(sc, f);
+  return true;
+}
+
+function showResult(sc, f) {
+  const icon = { ok: '✔', no: '✖', maybe: '?' }[f.s];
+  $('#result').className = 'result ' + f.s;
+  $('#result').innerHTML = `<div class="rbig">${icon}</div><div><div class="rtitle"><b>${statusText(f, M)}</b> · ${scName(sc)}</div><div class="rcmd">Exemplo: <code>${SCN[sc].c}</code></div><p>${f.m}</p></div>`;
+}
+
+async function runAll() {
+  const my = ++allId;
+  for (const sc of SC) {
+    if (my !== allId) return;
+    if (!await runFlow(sc)) return;
+    if (my !== allId) return;
+    if (!await wait(1.6, run)) return;
+  }
+}
+
+/* =============================================================
+   Interface: abas, chips, painel, tabela
+   ============================================================= */
+function renderTabs() {
+  const box = $('#tabs'); box.replaceChildren();
+  MODES.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.setAttribute('role', 'tab'); b.id = 'tab-' + m.id;
+    b.setAttribute('aria-selected', m.id === state.mode ? 'true' : 'false');
+    b.tabIndex = m.id === state.mode ? 0 : -1;
+    b.innerHTML = `<span class="ic">${m.icon}</span><span><b>${m.name}</b><small>${m.short}</small></span>`;
+    b.addEventListener('click', () => selectMode(m.id));
+    b.addEventListener('keydown', e => {
+      const i = MODES.indexOf(modeById(state.mode));
+      let j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % MODES.length;
+      if (e.key === 'ArrowLeft') j = (i - 1 + MODES.length) % MODES.length;
+      if (j !== null) { e.preventDefault(); selectMode(MODES[j].id); $('#tab-' + MODES[j].id).focus(); }
+    });
+    box.appendChild(b);
+  });
+}
+function markChips() {
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.sc === state.sc ? 'true' : 'false'));
+}
+function setScenario(sc) { state.sc = sc; markChips(); }
+function renderChips() {
+  const box = $('#chips'); box.replaceChildren();
+  SC.forEach(sc => {
+    const f = flow(sc);
+    const b = document.createElement('button');
+    b.className = 'chip ' + f.s; b.dataset.sc = sc;
+    b.innerHTML = `<b>${scName(sc)}</b><span>${statusText(f, M)}</span>`;
+    b.addEventListener('click', () => { allId++; runFlow(sc); });
+    box.appendChild(b);
+  });
+  markChips();
+}
+function renderInfo() {
+  $('#info').innerHTML = `
+    <div class="pills"><span class="pill">${M.badge}</span>${M.ip.map(x => `<span class="pill ip">${x}</span>`).join('')}</div>
+    <h2>${M.icon} ${M.ui}</h2>
+    <p>${M.how}</p>
+    <h3>✅ Use quando</h3><ul>${M.use.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h3>⚠️ Evite quando</h3><ul>${M.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="sec"><b>🛡️ Segurança e hardening</b>${M.sec}</div>`;
+}
+function renderTable() {
+  const cols = SC.map(sc => SCN[sc].n);
+  let h = `<thead><tr><th>Modo de rede</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  MODES.forEach(m => {
+    h += `<tr class="row${m.id === state.mode ? ' cur' : ''}" data-m="${m.id}"><td><b>${m.icon} ${m.name}</b></td>`;
+    SC.forEach(sc => {
+      const f = m.flows[sc];
+      const c = f.s === 'ok' ? '✅' : f.s === 'maybe' ? '❓' : (f.pf ? '🔁' : '⛔');
+      h += `<td>${c}</td>`;
+    });
+    h += '</tr>';
+  });
+  $('#tbl').innerHTML = h + '</tbody>';
+  document.querySelectorAll('#tbl tr.row').forEach(r => r.addEventListener('click', () => { selectMode(r.dataset.m); $('#tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+}
+
+/* ---------------- assistente "qual escolher?" ---------------- */
+const REQS = [
+  { k: 'net',  t: 'A VM precisa acessar a Internet (apt update / upgrade)', s: 'Internet' },
+  { k: 'h2v',  t: 'Eu preciso acessar a VM pelo host (SSH, navegador)', s: 'acesso do host' },
+  { k: 'v2v',  t: 'Várias VMs precisam conversar entre si', s: 'VMs se falarem' },
+  { k: 'lan',  t: 'Outros PCs da rede (LAN) precisam acessar a VM', s: 'acesso da LAN' },
+  { k: 'hide', t: 'A VM não pode ficar exposta na LAN', s: 'não expor à LAN' }
+];
+const PRESETS = [
+  { n: '🏢 Servidor web acessado pela rede da empresa', r: ['net', 'lan'] },
+  { n: '🧪 Laboratório de segurança isolado', r: ['v2v', 'hide'] },
+  { n: '🗄️ Cluster (web + banco) com Internet', r: ['net', 'v2v', 'hide'] },
+  { n: '🎓 Aluno: apt + SSH pelo host', r: ['net', 'h2v', 'hide'] }
+];
+const WZ = ['nat', 'bridge', 'internal', 'hostonly', 'natnet'];
+function sat(m, k) {  /* 1 = sim · 2 = sim com Port Forward · 0 = não */
+  const F = m.flows;
+  if (k === 'net') return F.out.s === 'ok' ? 1 : 0;
+  if (k === 'h2v') return F.host2vm.s === 'ok' ? 1 : (F.host2vm.pf ? 2 : 0);
+  if (k === 'v2v') return F.vm2vm.s === 'ok' ? 1 : 0;
+  if (k === 'lan') return F.in.s === 'ok' ? 1 : (F.in.pf ? 2 : 0);
+  if (k === 'hide') return F.in.s !== 'ok' ? 1 : 0;
+  return 0;
+}
+function renderReqs() {
+  const box = $('#reqs'); box.replaceChildren();
+  REQS.forEach(r => {
+    const l = document.createElement('label'); l.className = 'req';
+    l.innerHTML = `<input type="checkbox" data-k="${r.k}"><span>${r.t}</span>`;
+    l.querySelector('input').addEventListener('change', evalWizard);
+    box.appendChild(l);
+  });
+  const pb = $('#presets'); pb.replaceChildren();
+  PRESETS.forEach(p => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = p.n;
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#reqs input').forEach(i => i.checked = p.r.includes(i.dataset.k));
+      evalWizard();
+    });
+    pb.appendChild(b);
+  });
+  evalWizard();
+}
+function evalWizard() {
+  const sel = [...document.querySelectorAll('#reqs input:checked')].map(i => i.dataset.k);
+  const out = $('#wzOut');
+  if (!sel.length) { out.innerHTML = '<div class="tip">👆 Marque os requisitos do seu cenário (ou escolha um cenário pronto) para ver quais modos atendem.</div>'; return; }
+  const cands = WZ.map(modeById).map(m => {
+    const r = sel.map(k => sat(m, k));
+    return { m, fit: r.every(x => x > 0), pf: r.some(x => x === 2), miss: sel.filter((k, i) => r[i] === 0) };
+  });
+  cands.sort((a, b) => (b.fit - a.fit) || (a.pf - b.pf));
+  let h = '<div class="wz">';
+  cands.forEach(c => {
+    const cls = c.fit ? (c.pf ? 'fitpf' : 'fit') : 'nofit';
+    const verdict = c.fit ? (c.pf ? '🔁 Atende, usando Port Forwarding' : '✅ Atende') : '⛔ Não atende';
+    const why = c.fit ? '' : '<small>Falha em: ' + c.miss.map(k => REQS.find(r => r.k === k).s).join(', ') + '</small>';
+    h += `<div class="wzc ${cls}"><b>${c.m.icon} ${c.m.name}</b>${verdict}<br>${why}<br><button class="btn" data-m="${c.m.id}">Ver animação</button></div>`;
+  });
+  h += '</div>';
+
+  const exact = cands.some(c => c.fit && !c.pf);
+  if (!exact) {
+    const pairs = [];
+    for (let i = 0; i < WZ.length; i++) for (let j = i + 1; j < WZ.length; j++) {
+      const a = modeById(WZ[i]), b = modeById(WZ[j]);
+      const ok = sel.every(k => k === 'hide' ? (sat(a, k) === 1 && sat(b, k) === 1) : (sat(a, k) === 1 || sat(b, k) === 1));
+      if (ok) pairs.push([a, b]);
+    }
+    if (pairs.length) {
+      h += `<div class="tip">💡 <b>Combine adaptadores</b> (a VM pode ter até 4): ${pairs.slice(0, 3).map(([a, b]) => `<b>${a.name} + ${b.name}</b>`).join(' · ')}. Assim você atende tudo sem precisar de Port Forwarding.</div>`;
+    } else if (!cands.some(c => c.fit)) {
+      h += '<div class="tip warn">⚠️ Nenhum modo (nem combinação de dois) atende a todos os requisitos marcados. Alguns são contraditórios, como "acessível pela LAN" e "não exposto à LAN".</div>';
+    }
+  }
+  out.innerHTML = h;
+  out.querySelectorAll('button[data-m]').forEach(b => b.addEventListener('click', () => { selectMode(b.dataset.m); $('#tabs').scrollIntoView({ behavior: 'smooth' }); }));
+}
+
+/* =============================================================
+   Seleção de modo
+   ============================================================= */
+function selectMode(id, fromHash) {
+  const m = modeById(id); if (!m) return;
+  allId++; run++;
+  state.mode = id; M = m; state.sc = 'out';
+  if (!m.pfCapable) { state.pf = false; $('#pf').checked = false; }
+  $('#pfBox').classList.toggle('show', !!m.pfCapable);
+  if (!fromHash) history.replaceState(null, '', '#' + id);
+  renderTabs(); buildScene(); renderInfo(); renderChips(); renderTable();
+  if (RM) { showResult('out', flow('out')); narr('Animações reduzidas: use "Repetir teste" para ver o pacote viajando.'); }
+  else runFlow('out');
+}
+
+/* =============================================================
+   Eventos
+   ============================================================= */
+$('#bReplay').addEventListener('click', () => { allId++; runFlow(state.sc); });
+$('#bAll').addEventListener('click', () => { runAll(); });
+$('#bPause').addEventListener('click', e => { paused = !paused; e.currentTarget.textContent = paused ? '▶ Continuar' : '⏸ Pausar'; });
+$('#speed').addEventListener('input', e => { state.speed = +e.target.value; });
+$('#pf').addEventListener('change', e => {
+  state.pf = e.target.checked; allId++;
+  buildScene(); renderChips(); runFlow(state.sc);
+});
+$('#bCopy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText($('#netplan').textContent); b.textContent = '✔ Copiado!'; }
+  catch (_) { b.textContent = 'Selecione e copie manualmente'; }
+  setTimeout(() => { b.textContent = '📋 Copiar'; }, 1800);
+});
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (modeById(id) && id !== state.mode) selectMode(id, true); });
+
+/* =============================================================
+   Início
+   ============================================================= */
+renderReqs();
+const startId = location.hash.slice(1);
+selectMode(modeById(startId) ? startId : 'nat', true);
+})();
+</script>
+</body>
+</html>
