@@ -116,14 +116,20 @@ sudo cp -v /etc/aide/aide.conf /etc/aide/aide.conf.old
 #atualizando o arquivo de regras do AIDE do Github no Ubuntu Server
 #opção do comando wget: -v (verbose), -O (output file)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
-sudo wget -v -O /etc/aide/aide.conf.d/00_aide_srvvaamonde https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/00_aide_srvvaamonde
+sudo wget -v -O /etc/aide/aide.conf https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/aide.conf
+```
+```bash
+#atualizando o arquivo de serviço do AIDE do Github no Ubuntu Server
+#opção do comando wget: -v (verbose), -O (output file)
+#mais informações acesse a documentação oficial em: https://linux.die.net/man/1/wget
+sudo wget -v -O /etc/default/aide https://raw.githubusercontent.com/vaamonde/ubuntu-2604/main/conf/aide
 ```
 
 ## 04_ Editando o arquivo de regras do AIDE no Ubuntu Server
 ```bash
 #editar o arquivo de regras do AIDE no Ubuntu Server
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/vi
-sudo vim /etc/aide/aide.conf.d/00_aide_srvvaamonde
+sudo vim /etc/aide/aide.conf
 ```
 ```bash
 #habilitando o número de linhas do arquivo 00_aide_srvvaamonde
@@ -147,8 +153,6 @@ INSERT
 #salvar e sair do arquivo
 ESC SHIFT :x <Enter>
 ```
-
-> **OBSERVAÇÃO IMPORTANTE:** O AIDE aplica a **primeira** regra que combinar com o caminho do arquivo. Por isso o arquivo foi nomeado com o prefixo `00_`, para ser lido antes das regras padrão do pacote. Sempre coloque as **exclusões** (`!`) antes das regras de monitoramento.
 
 ## 05_ Verificando a configuração do AIDE no Ubuntu Server
 ```bash
@@ -271,7 +275,7 @@ sudo cp -v /var/lib/aide/aide.db.new /var/lib/aide/aide.db
 #verificando novamente a integridade dos arquivos no Ubuntu Server
 #opção do comando aide.wrapper: --config (Read configuration from file), --check (Check the database for inconsistencies)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
-sudo aide.wrapper --config /etc/aide/aide.conf --check
+sudo aide --config /etc/aide/aide.conf --check
 ```
 
 ## 10_ Agendando a verificação diária do AIDE no Ubuntu Server

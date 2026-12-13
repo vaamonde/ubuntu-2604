@@ -1,0 +1,91 @@
+# Autor: Robson Vaamonde
+# Site: www.procedimentosemti.com.br
+# Facebook: facebook.com/ProcedimentosEmTI
+# Facebook: facebook.com/BoraParaPratica
+# YouTube: youtube.com/BoraParaPratica
+# Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
+# Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
+# Data de criação: 13/12/2026
+# Data de atualização: 13/12/2026
+# Versão: 0.01
+# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
+# Testado e homologado para a versão do AIDE v0.19.x
+#
+#========== CONFIGURAÇÃO DA VERIFICAÇÃO DIÁRIA DO AIDE ==========
+#
+# ARQUIVO: /etc/default/aide
+#
+# OBJETIVO: configurar o comportamento dos scripts do pacote (aideinit e dailyaidecheck),
+# reduzindo o ruído do relatório diário e o uso de recursos do servidor.
+# A leitura desse arquivo ocorre a cada execução do dailyaidecheck, portanto não é
+# necessário reiniciar nenhum serviço depois de alterá-lo.
+#
+#---------- ARQUIVO DE CONFIGURAÇÃO PRINCIPAL ----------
+CONFIG="/etc/aide/aide.conf"
+
+#---------- AGENDAMENTO ----------
+# yes => mantém a verificação diária habilitada (padrão).
+# no  => desabilita a verificação diária.
+CRON_DAILY_RUN=yes
+
+#---------- COMANDO EXECUTADO NA VERIFICAÇÃO DIÁRIA ----------
+# update => compara os arquivos com a base de dados (gera o relatório) E cria o
+#           arquivo /var/lib/aide/aide.db.new com o estado atual do servidor.
+# check  => somente compara e gera o relatório.
+COMMAND=update
+
+# O QUE FAZER COM A NOVA BASE DE DADOS (usado somente com COMMAND=update):
+# no         => NÃO substitui a base de referência (aide.db). Recomendado: somente
+#               o administrador atualiza a base, depois de revisar o relatório.
+# yes        => substitui a base automaticamente (as alterações são reportadas uma
+#               única vez e um arquivo malicioso passa a ser considerado normal).
+# ifnochange => substitui somente se nenhuma alteração foi reportada.
+COPYNEWDB=no
+
+#---------- RELATÓRIO POR E-MAIL ----------
+# OBSERVAÇÃO: o relatório completo é sempre gravado em /var/log/aide/. Se o servidor
+# não possui um servidor de e-mail (MTA) configurado, o e-mail não será entregue
+# e a consulta deve ser feita nos arquivos de log.
+#FQDN=
+#MAILSUBJ="Daily AIDE report for $FQDN"
+MAILTO=root
+#MAILCMD=
+#MAILWIDTH=990
+
+# yes => não envia e-mail quando NÃO houve alterações e nem erros.
+QUIETREPORTS=yes
+
+# yes => nunca envia e-mail (o relatório continua em /var/log/aide/).
+SILENTREPORTS=no
+
+# no => não depende do pacote figlet para formatar o título do e-mail.
+FIGLET=no
+
+#---------- REDUÇÃO DE RUÍDO DO RELATÓRIO ----------
+# yes => alterações causadas por atualizações de pacotes (apt upgrade) não aparecem
+#        no e-mail, mas continuam registradas no arquivo de log. Como o /boot,
+#        /usr/bin e /usr/sbin mudam a cada atualização, isso evita falsos alertas.
+#        Esse parâmetro lê o /var/log/dpkg.log e implica TRUNCATEDETAILS=yes.
+FILTERUPDATES=yes
+
+# yes => alterações causadas por instalações de pacotes não aparecem no e-mail.
+FILTERINSTALLATIONS=yes
+
+# yes => trunca a parte de detalhes das alterações no e-mail (o log fica completo).
+TRUNCATEDETAILS=yes
+
+# Quantidade máxima de linhas do e-mail (0 desabilita o limite).
+LINES=500
+
+# Expressão regular (grep) das linhas que NÃO são ruído: o que não combinar com ela
+# é listado primeiro na saída. Deixe vazio para não usar.
+NOISE=""
+
+# Opções extras passadas ao aide na verificação diária (vazio = padrão do pacote).
+AIDEARGS=""
+
+#---------- COMANDO EXECUTADO AO FINAL DA VERIFICAÇÃO ----------
+# O comando recebe como parâmetro o motivo do término: success, fatal, signal, nolock,
+# cantmovetmp, cantcreatetmp, unknown (com o prefixo early- se abortou no início).
+# Deixe vazio para não executar nada.
+CRONEXITHOOK=""
