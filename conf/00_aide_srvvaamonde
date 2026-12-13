@@ -1,0 +1,95 @@
+# Autor: Robson Vaamonde
+# Site: www.procedimentosemti.com.br
+# Facebook: facebook.com/ProcedimentosEmTI
+# Facebook: facebook.com/BoraParaPratica
+# YouTube: youtube.com/BoraParaPratica
+# Linkedin: https://www.linkedin.com/in/robson-vaamonde-0b029028/
+# Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
+# Data de criação: 09/12/2026
+# Data de atualização: 09/12/2026
+# Versão: 0.01
+# Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
+# Testado e homologado para a versão do AIDE v0.19.x
+#
+#========== CONFIGURAÇÃO DO BASELINE DE INTEGRIDADE DO AIDE ==========
+#
+# ARQUIVO: /etc/aide/aide.conf.d/00_aide_srvvaamonde
+#
+# OBSERVAÇÃO: o AIDE no Ubuntu lê os arquivos do diretório /etc/aide/aide.conf.d/
+# através da diretiva @@x_include do arquivo /etc/aide/aide.conf, e somente os
+# arquivos cujo nome contém letras, números, _ (underline) e - (hífen). Por isso
+# esse arquivo NÃO possui extensão (.conf).
+#
+# OBSERVAÇÃO: o AIDE aplica a PRIMEIRA regra que combinar com o caminho do arquivo,
+# por isso esse arquivo começa com 00_ para ser lido antes das regras padrão do pacote.
+#
+# LEGENDA DOS ATRIBUTOS UTILIZADOS NOS GRUPOS DE REGRAS:
+# p       => permissões do arquivo (chmod).
+# i       => número do inode.
+# n       => número de links.
+# u       => usuário dono do arquivo (chown).
+# g       => grupo dono do arquivo (chgrp).
+# s       => tamanho do arquivo.
+# m       => data de modificação (mtime).
+# c       => data de alteração do inode (ctime).
+# acl     => listas de controle de acesso (ACL).
+# xattrs  => atributos estendidos do arquivo.
+# sha512  => hash SHA-512 do conteúdo do arquivo.
+#
+# LEGENDA DOS SINAIS DAS REGRAS:
+# /caminho GRUPO   => regra de MONITORAMENTO (o caminho é uma expressão regular).
+# !/caminho        => regra de EXCLUSÃO (não monitorar o caminho).
+# $                => final do nome, usado para não combinar com arquivos de backup
+#                     como /etc/passwd- ou /etc/shadow-.
+#
+#---------- GRUPOS DE ATRIBUTOS PERSONALIZADOS ----------
+# PTI_CRITICO    => conteúdo e metadados completos (arquivos que quase nunca mudam).
+# PTI_PERMISSOES => somente dono, grupo e permissões (diretórios que recebem arquivos).
+PTI_CRITICO = p+i+n+u+g+s+m+c+acl+xattrs+sha512
+PTI_PERMISSOES = p+u+g
+
+#---------- EXCLUSÕES (volume alto de alterações e sem valor de integridade) ----------
+!/var/lib/aide
+!/var/log
+!/var/cache
+!/var/tmp
+!/tmp
+!/run
+!/proc
+!/sys
+!/dev
+!/home/.+/\.cache
+
+#---------- CONTAS, SENHAS E ELEVAÇÃO DE PRIVILÉGIO ----------
+/etc/passwd$      PTI_CRITICO
+/etc/shadow$      PTI_CRITICO
+/etc/group$       PTI_CRITICO
+/etc/gshadow$     PTI_CRITICO
+/etc/sudoers$     PTI_CRITICO
+/etc/sudoers\.d   PTI_CRITICO
+
+#---------- AUTENTICAÇÃO, ACESSO REMOTO E CONTROLE DE ACESSO ----------
+/etc/ssh          PTI_CRITICO
+/etc/pam\.d       PTI_CRITICO
+/etc/security     PTI_CRITICO
+/etc/hosts\.allow$ PTI_CRITICO
+/etc/hosts\.deny$  PTI_CRITICO
+/root/\.ssh       PTI_CRITICO
+
+#---------- FIREWALL, PROTEÇÃO E AUDITORIA ----------
+/etc/ufw          PTI_CRITICO
+/etc/fail2ban     PTI_CRITICO
+/etc/audit        PTI_CRITICO
+
+#---------- AGENDAMENTOS E SERVIÇOS (PONTOS COMUNS DE PERSISTÊNCIA) ----------
+/etc/crontab$     PTI_CRITICO
+/etc/cron\.d      PTI_CRITICO
+/etc/systemd/system PTI_CRITICO
+
+#---------- INICIALIZAÇÃO E BINÁRIOS DO SISTEMA ----------
+# OBSERVAÇÃO: os diretórios /boot, /usr/bin e /usr/sbin mudam após atualizações do
+# sistema (apt upgrade). Depois de atualizar o servidor, valide as alterações e
+# atualize a base de dados do AIDE (aide --update).
+/boot             PTI_CRITICO
+/usr/bin          PTI_CRITICO
+/usr/sbin         PTI_CRITICO
