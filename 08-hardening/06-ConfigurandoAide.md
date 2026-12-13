@@ -157,12 +157,6 @@ ESC SHIFT :x <Enter>
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
 sudo aide --config /etc/aide/aide.conf --config-check
 ```
-```bash
-#verificando o conteúdo do diretório de regras do AIDE no Ubuntu Server
-#opção do comando cat: -n (number line)
-#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cat.1.html
-sudo cat -n /etc/aide/aide.conf.d/00_aide_srvvaamonde
-```
 
 > **OBSERVAÇÃO IMPORTANTE:** Se o comando `aide --config-check` não retornar nenhuma mensagem de erro, a sintaxe está correta. Corrija qualquer erro **antes** de inicializar a base de dados.
 

@@ -7,7 +7,7 @@
 # Instagram: https://www.instagram.com/procedimentoem/?hl=pt-br
 # Data de criação: 09/12/2026
 # Data de atualização: 09/12/2026
-# Versão: 0.01
+# Versão: 0.02
 # Testado e homologado para a versão do Ubuntu Server 26.04.x LTS x64x
 # Testado e homologado para a versão do AIDE v0.19.x
 #
@@ -43,10 +43,10 @@
 #                     como /etc/passwd- ou /etc/shadow-.
 #
 #---------- GRUPOS DE ATRIBUTOS PERSONALIZADOS ----------
-# PTI_CRITICO    => conteúdo e metadados completos (arquivos que quase nunca mudam).
-# PTI_PERMISSOES => somente dono, grupo e permissões (diretórios que recebem arquivos).
-PTI_CRITICO = p+i+n+u+g+s+m+c+acl+xattrs+sha512
-PTI_PERMISSOES = p+u+g
+# PTICRITICO    => conteúdo e metadados completos (arquivos que quase nunca mudam).
+# PTIPERMISSOES => somente dono, grupo e permissões (diretórios que recebem arquivos).
+PTICRITICO = p+i+n+u+g+s+m+c+acl+xattrs+sha512
+PTIPERMISSOES = p+u+g
 
 #---------- EXCLUSÕES (volume alto de alterações e sem valor de integridade) ----------
 !/var/lib/aide
@@ -61,35 +61,35 @@ PTI_PERMISSOES = p+u+g
 !/home/.+/\.cache
 
 #---------- CONTAS, SENHAS E ELEVAÇÃO DE PRIVILÉGIO ----------
-/etc/passwd$      PTI_CRITICO
-/etc/shadow$      PTI_CRITICO
-/etc/group$       PTI_CRITICO
-/etc/gshadow$     PTI_CRITICO
-/etc/sudoers$     PTI_CRITICO
-/etc/sudoers\.d   PTI_CRITICO
+/etc/passwd$      PTICRITICO
+/etc/shadow$      PTICRITICO
+/etc/group$       PTICRITICO
+/etc/gshadow$     PTICRITICO
+/etc/sudoers$     PTICRITICO
+/etc/sudoers\.d   PTICRITICO
 
 #---------- AUTENTICAÇÃO, ACESSO REMOTO E CONTROLE DE ACESSO ----------
-/etc/ssh          PTI_CRITICO
-/etc/pam\.d       PTI_CRITICO
-/etc/security     PTI_CRITICO
-/etc/hosts\.allow$ PTI_CRITICO
-/etc/hosts\.deny$  PTI_CRITICO
-/root/\.ssh       PTI_CRITICO
+/etc/ssh          PTICRITICO
+/etc/pam\.d       PTICRITICO
+/etc/security     PTICRITICO
+/etc/hosts\.allow$ PTICRITICO
+/etc/hosts\.deny$  PTICRITICO
+/root/\.ssh       PTICRITICO
 
 #---------- FIREWALL, PROTEÇÃO E AUDITORIA ----------
-/etc/ufw          PTI_CRITICO
-/etc/fail2ban     PTI_CRITICO
-/etc/audit        PTI_CRITICO
+/etc/ufw          PTICRITICO
+/etc/fail2ban     PTICRITICO
+/etc/audit        PTICRITICO
 
 #---------- AGENDAMENTOS E SERVIÇOS (PONTOS COMUNS DE PERSISTÊNCIA) ----------
-/etc/crontab$     PTI_CRITICO
-/etc/cron\.d      PTI_CRITICO
-/etc/systemd/system PTI_CRITICO
+/etc/crontab$     PTICRITICO
+/etc/cron\.d      PTICRITICO
+/etc/systemd/system PTICRITICO
 
 #---------- INICIALIZAÇÃO E BINÁRIOS DO SISTEMA ----------
 # OBSERVAÇÃO: os diretórios /boot, /usr/bin e /usr/sbin mudam após atualizações do
 # sistema (apt upgrade). Depois de atualizar o servidor, valide as alterações e
 # atualize a base de dados do AIDE (aide --update).
-/boot             PTI_CRITICO
-/usr/bin          PTI_CRITICO
-/usr/sbin         PTI_CRITICO
+/boot             PTICRITICO
+/usr/bin          PTICRITICO
+/usr/sbin         PTICRITICO
