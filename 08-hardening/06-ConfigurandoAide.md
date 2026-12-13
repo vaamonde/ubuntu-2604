@@ -162,7 +162,7 @@ sudo aide --config /etc/aide/aide.conf --config-check
 
 ## 06_ Inicializando a Base de Dados do AIDE no Ubuntu Server
 
-> **OBSERVAÇÃO IMPORTANTE:** A inicialização da base de dados deve ser feita **logo após a instalação e o hardening do servidor**, quando o sistema está em um estado conhecido e confiável. Se a base for criada com o servidor já comprometido, o AIDE vai considerar as alterações maliciosas como normais. Esse procedimento pode demorar alguns minutos dependendo da quantidade de arquivos.
+> **OBSERVAÇÃO IMPORTANTE:** A inicialização da base de dados deve ser feita **logo após a instalação e o hardening do servidor**, quando o sistema está em um `estado conhecido e confiável`. Se a base for criada com o servidor já comprometido, o AIDE vai considerar as alterações **maliciosas** como normais. Esse procedimento pode demorar `alguns minutos` dependendo da quantidade de arquivos.
 
 ```bash
 #inicializando a base de dados do AIDE no Ubuntu Server
@@ -195,14 +195,7 @@ sudo ls -l /var/log/aide/
 #opção do comando aide.wrapper: --config (Read configuration from file), --check (Check the database for inconsistencies)
 #o aide.wrapper impede que dois processos do AIDE rodem ao mesmo tempo e corrompam a base de dados
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
-sudo aide.wrapper --config /etc/aide/aide.conf --check
-```
-```bash
-#verificando o código de saída da última verificação do AIDE no Ubuntu Server
-#opção do comando echo: $? (exit status of the last executed command)
-#código 0 = nenhuma diferença, valores maiores que 0 = diferenças encontradas ou erro
-#mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/echo.1.html
-echo $?
+sudo aide --config /etc/aide/aide.conf --check
 ```
 
 ## 08_ Testando a detecção de alterações do AIDE no Ubuntu Server
@@ -266,7 +259,7 @@ sudo sed -i '/# teste de integridade do AIDE/d' /etc/hosts.deny
 #opção do comando aide.wrapper: --config (Read configuration from file), --update (Check and update the database non-interactively)
 #o comando gera o arquivo /var/lib/aide/aide.db.new com o novo estado dos arquivos
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
-sudo aide.wrapper --config /etc/aide/aide.conf --update
+sudo aide --config /etc/aide/aide.conf --update
 ```
 ```bash
 #substituindo a base de dados antiga pela nova no Ubuntu Server
