@@ -159,9 +159,6 @@ ls -lh speedtest*
 #mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/tar.1.html
 tar -zxvf speedtest.tar.gz
 ```
-
-> **OBSERVAÇÃO IMPORTANTE:** nesse cenário como temos o serviço do `BorgBackupServer - BBS` instalado no mesmo servidor ele depende do **Apache2 Server** instalado e configurado, o diretório `Document Root` deve existir para hospedar a página do **SpeedTest**, caso contrário faça a instalação do Apache2: __`sudo apt install apache2`__.
-
 ```bash
 #movendo o diretório do SpeedTest para a raiz do Apache2 Server no Ubuntu Server
 #opção do comando mv: -v (verbose explain what is being done), * (asterisco) autocomplemento
@@ -498,7 +495,7 @@ INSERT
 ```
 ```yaml
 #alterar os valores da variável: whitelist na linha: 33
-whitelist = ["127.0.0.1/32", "172.16.1.0/24", "::/0"]
+whitelist = ["127.0.0.1/32", "SUA_SUBREDE_IPv4/CIDR", "::/0"]
 ```
 ```bash
 #salvar e sair do arquivo

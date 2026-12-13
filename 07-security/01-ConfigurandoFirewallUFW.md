@@ -10,8 +10,8 @@
 **Github Robson Vaamonde:** https://github.com/vaamonde<br>
 
 **Data de criação:** `06/07/2026`<br>
-**Data de atualização:** `18/11/2026`<br>
-**Versão:** `0.10`<br>
+**Data de atualização:** `13/12/2026`<br>
+**Versão:** `0.11`<br>
 
 > __`Testado e homologado no GNU/Linux Ubuntu Server 26.04.x LTS`__
 
@@ -295,19 +295,19 @@ nslookup google.com
 ```bash
 #pingando o endereço IPv4 remoto do Ubuntu Server (por padrão está liberado o ICMP) no Ubuntu Server
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/8/ping
-ping 172.16.1.20
+ping ENDEREÇO_IPv4_DO_SERVIDOR
 ```
 ```bash
 #testando o acesso remoto via SSH no Ubuntu Server (tende a falhar - entrada ainda não liberada) no Ubuntu Server
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/ssh
-ssh vaamonde@172.16.1.20
+ssh seu_usuario@ENDEREÇO_IPv4_DO_SERVIDOR
 ```
 ```bash
 #verificando as portas abertas do Ubuntu Server, a partir de outro equipamento na rede
 #OBSERVAÇÃO: esse processo demora um pouco, caso você não tenha o comando: nmap instalado
 #no seu equipamento digite o comando: sudo apt update && sudo apt install nmap
 #opção do comando nmap: -p- (port ranges all)
-sudo nmap -p- 172.16.1.20
+sudo nmap -p- ENDEREÇO_IPv4_DO_SERVIDOR
 ```
 
 ## 11_ Liberando (ALLOW) a Entrada (INCOMING) e Saída (OUTGOING) da Interface de Loopback do UFW no Ubuntu Server
@@ -357,31 +357,31 @@ sudo ufw status numbered
 #regra de liberação (ALLOW) de Saída (OUT) das Consultas do Protocolo DNS (853/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow out on bond0 from 172.16.1.20 to 1.1.1.1 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v4'
-sudo ufw allow out on bond0 from 172.16.1.20 to 1.0.0.1 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v4'
-sudo ufw allow out on bond0 from 2804:14c:90:8697::20 to 2606:4700:4700::1111 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v6'
-sudo ufw allow out on bond0 from 2804:14c:90:8697::20 to 2606:4700:4700::1001 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v6'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv4_DO_SERVIDOR to 1.1.1.1 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v4'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv4_DO_SERVIDOR to 1.0.0.1 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v4'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv6_DO_SERVIDOR to 2606:4700:4700::1111 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v6'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv6_DO_SERVIDOR to 2606:4700:4700::1001 port 853 proto tcp comment 'Liberando a saida para consulta do DNS over TLS CloudFlare v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Saída (OUT) da Navegação do Protocolo HTTP (80/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow out on bond0 from 172.16.1.20 to any port 80 proto tcp comment 'Liberando a saida para navegacao do HTTP v4'
-sudo ufw allow out on bond0 from 2804:14c:90:8697::20 to any port 80 proto tcp comment 'Liberando a saida para navegacao do HTTP v6'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv4_DO_SERVIDOR to any port 80 proto tcp comment 'Liberando a saida para navegacao do HTTP v4'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv6_DO_SERVIDOR to any port 80 proto tcp comment 'Liberando a saida para navegacao do HTTP v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Saída (OUT) da Navegação do Protocolo HTTP (8080/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow out on bond0 from 172.16.1.20 to any port 8080 proto tcp comment 'Liberando a saida para navegacao do HTTP v4'
-sudo ufw allow out on bond0 from 2804:14c:90:8697::20 to any port 8080 proto tcp comment 'Liberando a saida para navegacao do HTTP v6'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv4_DO_SERVIDOR to any port 8080 proto tcp comment 'Liberando a saida para navegacao do HTTP v4'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv6_DO_SERVIDOR to any port 8080 proto tcp comment 'Liberando a saida para navegacao do HTTP v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Saída (OUT) da Navegação do Protocolo HTTPS (443/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow out on bond0 from 172.16.1.20 to any port 443 proto tcp comment 'Liberando a saida para navegacao do HTTPS v4'
-sudo ufw allow out on bond0 from 2804:14c:90:8697::20 to any port 443 proto tcp comment 'Liberando a saida para navegacao do HTTPS v6'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv4_DO_SERVIDOR to any port 443 proto tcp comment 'Liberando a saida para navegacao do HTTPS v4'
+sudo ufw allow out on bond0 from ENDEREÇO_IPv6_DO_SERVIDOR to any port 443 proto tcp comment 'Liberando a saida para navegacao do HTTPS v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Saída (OUT) do Protocolo NTP (123/udp) - sincronismo do Chrony no Ubuntu Server
@@ -461,7 +461,7 @@ INSERT
 #opções do comando iptables usados pelo UFW: -A (append), -p (protocol), -j (jump target)
 
 -A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT
--A ufw-before-input -s 172.16.1.20/24 -p icmp --icmp-type echo-request -j ACCEPT
+-A ufw-before-input -s SUA_SUBREDE_IPv4/CIDR -p icmp --icmp-type echo-request -j ACCEPT
 
 # ok icmp codes for OUTPUT
 -A ufw-before-output -p icmp --icmp-type destination-unreachable -j ACCEPT
@@ -529,50 +529,50 @@ ping google.com
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo SSH (22/tcp) no Ubuntu Server
 #opção do comando ufw: limit (add limit rule - 6 ou mais conexões simultâneas em 30 segundos - mas origem)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw limit in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 22 proto tcp comment 'Liberando a entrada do acesso remoto via SSH v4'
-sudo ufw limit in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 22 proto tcp comment 'Liberando a entrada do acesso remoto via SSH v4'
+sudo ufw limit in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 22 proto tcp comment 'Liberando a entrada do acesso remoto via SSH v4'
+sudo ufw limit in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 22 proto tcp comment 'Liberando a entrada do acesso remoto via SSH v4'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo SpeedTest (8080/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 8080 proto tcp comment 'Liberando a entrada do acesso remoto via SpeedTest v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 8080 proto tcp comment 'Liberando a entrada do acesso remoto via SpeedTest v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 8080 proto tcp comment 'Liberando a entrada do acesso remoto via SpeedTest v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 8080 proto tcp comment 'Liberando a entrada do acesso remoto via SpeedTest v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo IPerf3 (5201/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 5201 proto tcp comment 'Liberando a entrada do acesso remoto via IPerf3 v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 5201 proto tcp comment 'Liberando a entrada do acesso remoto via IPerf3 v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 5201 proto tcp comment 'Liberando a entrada do acesso remoto via IPerf3 v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 5201 proto tcp comment 'Liberando a entrada do acesso remoto via IPerf3 v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo BBS (80/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 80 proto tcp comment 'Liberando a entrada do acesso remoto via BBS v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 80 proto tcp comment 'Liberando a entrada do acesso remoto via BBS v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 80 proto tcp comment 'Liberando a entrada do acesso remoto via BBS v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 80 proto tcp comment 'Liberando a entrada do acesso remoto via BBS v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo Grafana (3000/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 3000 proto tcp comment 'Liberando a entrada do acesso remoto via Grafana v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 3000 proto tcp comment 'Liberando a entrada do acesso remoto via Grafana v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 3000 proto tcp comment 'Liberando a entrada do acesso remoto via Grafana v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 3000 proto tcp comment 'Liberando a entrada do acesso remoto via Grafana v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo Prometheus (9090/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 9090 proto tcp comment 'Liberando a entrada do acesso remoto via Prometheus v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 9090 proto tcp comment 'Liberando a entrada do acesso remoto via Prometheus v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 9090 proto tcp comment 'Liberando a entrada do acesso remoto via Prometheus v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 9090 proto tcp comment 'Liberando a entrada do acesso remoto via Prometheus v6'
 ```
 ```bash
 #regra de liberação (ALLOW) de Entrada (IN) Logando Tudo (LOG-ALL) do Protocolo Netronome (7575/tcp) no Ubuntu Server
 #opção do comando ufw: allow (add allow rule)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man8/ufw.8.html
-sudo ufw allow in on bond0 log-all from 172.16.1.0/24 to 172.16.1.20 port 7575 proto tcp comment 'Liberando a entrada do acesso remoto via Netronome v4'
-sudo ufw allow in on bond0 log-all from 2804:14c:90:8697::/64 to 2804:14c:90:8697::20 port 7575 proto tcp comment 'Liberando a entrada do acesso remoto via Netronome v6'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv4/CIDR to ENDEREÇO_IPv4_DO_SERVIDOR port 7575 proto tcp comment 'Liberando a entrada do acesso remoto via Netronome v4'
+sudo ufw allow in on bond0 log-all from SUA_SUBREDE_IPv6/CIDR to ENDEREÇO_IPv6_DO_SERVIDOR port 7575 proto tcp comment 'Liberando a entrada do acesso remoto via Netronome v6'
 ```
 ```bash
 #verificando as Regras Detalhadas padrão do UFW no Ubuntu Server
@@ -591,12 +591,12 @@ sudo ufw status numbered
 ```bash
 #testando a porta de conexão remota do SSH via Telnet a partir de outro equipamento
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/telnet
-telnet 172.16.1.20 22
+telnet ENDEREÇO_IPv4_DO_SERVIDOR 22
 ```
 ```bash
 #acessando remotamente o Ubuntu Server via SSH (agora deve funcionar)
 #mais informações acesse a documentação oficial em: https://linux.die.net/man/1/ssh
-ssh vaamonde@172.16.1.20
+ssh seu_usuário@ENDEREÇO_IPv4_DO_SERVIDOR
 ```
 
 ## 15_ Reiniciando (RELOAD) as Regras de Firewall do UFW no Ubuntu Server

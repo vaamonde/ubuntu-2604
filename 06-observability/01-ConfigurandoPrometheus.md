@@ -221,7 +221,7 @@ scrape_configs:
       username: "admin"
       password_file: "/etc/prometheus/prometheus-password"
     static_configs:
-      - targets: ["172.16.1.20:9090"]
+      - targets: ["ENDEREÇO_IPv4_SERVIDOR:9090"]
         labels:
           servico: "prometheus"
           sistema: "linux"
@@ -433,7 +433,7 @@ firefox ou google chrome: http://endereço_ipv4_ubuntuserver:9090
 Status
   Targets health
     Prometheus
-      Endpoint: http://172.16.1.20:9090/metrics
+      Endpoint: http://ENDEREÇO_IPv4_SERVIDOR:9090/metrics
 ```
 
 ---

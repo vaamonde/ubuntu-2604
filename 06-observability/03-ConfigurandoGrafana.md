@@ -166,10 +166,10 @@ INSERT
 ```
 ```bash
 #principais variáveis do Grafana Server (PADRÃO NÃO ALTERAR OS VALORES) a partir da linha: 19
-GRAFANA_USER=grafana          (usuário do serviço do Grafana Server)
-GRAFANA_GROUP=grafana         (grupo do serviço do Grafana Server)
-LOG_DIR=/var/log/grafana      (localização dos arquivos de Log do Grafana Server)
-DATA_DIR=/var/lib/grafana     (localização do banco de dados do Grafana Server)
+GRAFANA_USER=grafana
+GRAFANA_GROUP=grafana
+LOG_DIR=/var/log/grafana
+DATA_DIR=/var/lib/grafana
 ```
 ```bash
 #salvar e sair do arquivo
@@ -304,7 +304,7 @@ Main menu
 <Add data source>
   Prometheus
     Connection
-      Prometheus server URL: http://172.16.1.20:9090
+      Prometheus server URL: http://ENDEREÇO_IPv4_SERVIDOR:9090
     Authentication
       Basic authentication
         User: admin
@@ -315,7 +315,7 @@ Main menu
 Main menu
   Connections
     Data sourcers
-      Prometheus: http://172.16.1.20:9090 (Default)
+      Prometheus: http://ENDEREÇO_IPv4_SERVIDOR:9090 (Default)
 ```
 
 ## 11_ Importando um Dashboard Personalizado do Prometheus no Grafana Server

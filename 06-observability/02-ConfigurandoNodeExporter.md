@@ -242,7 +242,7 @@ INSERT
 # o recurso de Exportação do Node Remoto para sistemas operacionais Linux ou Windows
   - job_name: "node-exporter"
     static_configs:
-      - targets: ["172.16.1.20:9100"]
+      - targets: ["ENDEREÇO_IPv4_SERVIDOR:9100"]
         labels:
           host: "srvvaamonde"
           sistema: "linux"
@@ -347,10 +347,10 @@ Status
   Targets health
     #Monitoramento do Prometheus na porta 9090
     prometheus-srv
-      Endpoint: http://172.16.1.20:9090/metrics
+      Endpoint: http://ENDEREÇO_IPv4_SERVIDOR:9090/metrics
     #Monitoramento do Node Exporter na porta 9100
     srvvaamonde
-      Endpoint: http://172.16.1.20:9100/metrics
+      Endpoint: http://ENDEREÇO_IPv4_SERVIDOR:9100/metrics
 ```
 
 ## 13_ Verificando as Regras e Alertas do Node Exporter no Prometheus via Navegador no Ubuntu Server
