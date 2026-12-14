@@ -19,14 +19,14 @@
 17. Hardening OpenSSH + Certificado + 2FA-TOTP            OK
 18. Hardening Fail2Ban                                    OK
 19. Hardening Auditoria AuditD                            OK
+20. Hardening Aide                                        OK
 ------------------------------------------------------------
 
-20. Hardening AppAmor
 21. Hardening Syslog
-22. Hardening Systemctl
-23. Hardening PAM - Libpam
-24. Hardening Kernel - Módulos
-25. Hardening Aide
+22. Hardening AppAmor
+23. Hardening Systemctl
+24. Hardening PAM - Libpam
+25. Hardening Kernel - Módulos
 26. Hardening SUDO
 27. Hardening Grub2
 28. Hardening Cloud-Init
