@@ -157,7 +157,8 @@ ESC SHIFT :x <Enter>
 ## 05_ Verificando a configuração do AIDE no Ubuntu Server
 ```bash
 #verificando erros de sintaxe nos arquivos de configuração do AIDE
-#opção do comando aide: --config-check (Stops after reading in the configuration file. Any errors will be reported)
+#opção do comando aide: --config-check (Stops after reading in the configuration file.
+#Any errors will be reported)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
 sudo aide --config /etc/aide/aide.conf --config-check
 ```
@@ -181,7 +182,7 @@ sudo aideinit -y -f
 sudo ls -lh /var/lib/aide/
 ```
 ```bash
-#copiando a base de dados recém-gerada para a base de dados em uso, caso exista somente o arquivo aide.db.new
+#copiando a base de dados recém-gerada para a base de dados em uso no Ubuntu Server
 #opção do comando cp: -v (verbose)
 #mais informações acesse a documentação oficial em: https://man7.org/linux/man-pages/man1/cp.1.html
 sudo cp -v /var/lib/aide/aide.db.new /var/lib/aide/aide.db
@@ -196,15 +197,15 @@ sudo ls -l /var/log/aide/
 ## 07_ Verificando a Integridade dos arquivos com o AIDE no Ubuntu Server
 ```bash
 #executando a verificação de integridade dos arquivos no Ubuntu Server
-#opção do comando aide.wrapper: --config (Read configuration from file), --check (Check the database for inconsistencies)
-#o aide.wrapper impede que dois processos do AIDE rodem ao mesmo tempo e corrompam a base de dados
+#opção do comando aider: --config (Read configuration from file), --check 
+#(Check the database for inconsistencies)
 #mais informações acesse a documentação oficial em: https://manpages.ubuntu.com/manpages/resolute/man1/aide.1.html
 sudo aide --config /etc/aide/aide.conf --check
 ```
 
 ## 08_ Testando a detecção de alterações do AIDE no Ubuntu Server
 ```bash
-#monitoramento em tempo real do arquivo de log do AuditD no Ubuntu Server (usar em outro terminal)
+#monitoramento em tempo real do arquivo de log do AuditD no Ubuntu Server
 #opção do comando tail: -f (output appended data as the file grows)
 #opção do comando cat: -n (number all output lines)
 #opção do redirecionador | (piper): Conecta a saída padrão com a entrada padrão de outro comando
